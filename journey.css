@@ -143,9 +143,6 @@
   align-self: start;
 }
 
-/* In RTL column one is on the right; move only the transfer details. */
-.journey-route-board .journey-step.journey-transfer > .journey-main{grid-column:3}
-.journey-route-board .journey-step.journey-transfer > .journey-extra{grid-column:1}
 
 /* User-supplied decorative pattern, limited to the Umrah route. */
 .journey-route-board{
