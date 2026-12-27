@@ -21,11 +21,33 @@ const marks={departed:'<path d="M33 40l28 7L83 26l7 3-12 23 18 8-3 5-24-4-12 14-
  returned:'<path d="M42 25v42M42 26h39l-7 10 7 10H42" stroke="#63764a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#a9b480"/>'};
 const trackDate=new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"});
 function trackingKey(d) {return JSON.stringify([d.start_city,d.progress_stage,d.progress_at,d.makkah,d.madinah]);}
+
+function regionalMap(start,stage){
+ const end=start==="makkah"?"madinah":start==="madinah"?"makkah":"";
+ const active=stage==="first"?start:stage==="second"?end:"";
+ const first=cityInfo[start]?.name;
+ const legend=first?"البداية: "+first:"ترتيب البداية لسه مش محدد";
+ const pins=(key,name)=>{
+   const m=key==="madinah";
+   return '<g class="map-pin'+(active===key?' map-pin-live':'')+'"><circle cx="'+(m?137:149)+'" cy="'+(m?39:267)+'" r="7"/><text x="'+(m?162:172)+'" y="'+(m?35:284)+'">'+name+'</text></g>';
+ };
+ return '<figure class="hejaz-map"><div class="hejaz-map-head"><strong>طريق مكة والمدينة</strong><span>'+legend+'</span></div>'+
+ '<svg class="hejaz-map-art" viewBox="0 0 340 308" role="img" aria-label="مسار توضيحي: المدينة المنورة شمالًا ومكة المكرمة جنوبًا، شرق البحر الأحمر" xmlns="http://www.w3.org/2000/svg">'+
+ '<defs><linearGradient id="hejaz-ground" x2="1" y2="1"><stop stop-color="#c1ae80"/><stop offset="1" stop-color="#8e8c5b"/></linearGradient><pattern id="hejaz-texture" width="40" height="34" patternUnits="userSpaceOnUse"><path d="M0 30 16 16l5 3 6-10 13 8M6 2l9 7 6-4 10 4" fill="none" stroke="#eee2bc" stroke-opacity=".25"/></pattern></defs>'+
+ '<rect width="340" height="308" fill="url(#hejaz-ground)"/><rect width="340" height="308" fill="url(#hejaz-texture)"/>'+
+ '<path d="M0 44c13 12 12 25 23 39s13 30 28 38 10 27 21 41 5 37 22 45 9 35 21 53 3 29 21 48H0z" fill="#3e6660"/>'+
+ '<path d="M116 29c10-9 45-18 75-14 24 4 32 20 33 45 1 19 32 30 56 24m-175 22c26-9 46 5 60 22 14 18 14 36 49 43 22 5 66-13 85 10M108 196c16 2 22 19 39 24 16 6 48 1 68-11 16-8 43-6 62 5m-60 61c15-23 58-38 87-27" fill="none" stroke="#d4c498" stroke-opacity=".65" stroke-width="1.4"/>'+
+ '<path class="map-connector" d="M137 39 C138 58 168 62 171 78 S193 91 192 111 179 134 191 148 202 167 195 182 221 202 201 218 183 237 170 242 159 260 149 267" fill="none"/>'+
+ pins("madinah","المدينة المنورة")+pins("makkah","مكة المكرمة")+
+ '<text x="19" y="179" class="hejaz-water-label">البحر الأحمر</text><path d="M307 51v-21m-5 7 5-8 5 8" fill="none" stroke="#243b2d" stroke-width="1.5"/><text x="291" y="64" class="hejaz-compass">شمال</text></svg>'+
+ '<figcaption>اتجاه الطريق مرسوم للتوضيح، مش خريطة ملاحة ولا موقع حي.</figcaption></figure>';
+}
+
 function route(d){
  const start=d.start_city,known=start==="makkah"||start==="madinah",end=start==="makkah"?"madinah":"makkah";
  if(!known){
   const cities=Object.values(cityInfo).map(c=>'<li><strong>'+c.name+'</strong>'+(typeof d[c.hotel]==="string"&&d[c.hotel]?'<p>الإقامة: '+esc(d[c.hotel])+'</p>':'')+'</li>').join("");
-  return '<section class="route-profile"><div class="route-title-line"><span aria-hidden="true">✦</span><h2>محطات الرحلة</h2></div><p class="route-description">ترتيب البداية لسه مش محدد.</p><ul class="track-unsorted">'+cities+'</ul></section>';
+  return '<section class="route-profile"><div class="route-title-line"><span aria-hidden="true">✦</span><h2>محطات الرحلة</h2></div><p class="route-description">ترتيب البداية لسه مش محدد.</p><ul class="track-unsorted">'+cities+'</ul>'+regionalMap()+'</section>';
  }
  const mk=(key,city)=>{
    const c=cityInfo[city],hotel=typeof d[c.hotel]==="string"?d[c.hotel].trim():"";
@@ -45,7 +67,7 @@ function route(d){
    const label=status==="current"?"الحالية":status==="done"?"تمت":"قادمة";
    return '<li class="track-stop track-'+status+'"'+(status==="current"?' aria-current="step"':'')+'><div class="track-copy"><span class="track-stage">'+label+'</span><h3>'+s.title+'</h3><p>'+esc(s.note)+'</p></div><span class="track-pin" aria-hidden="true">'+(status==="done"?"✓":fmt.format(i+1))+'</span><div class="track-card '+(s.kind==="madinah"?"track-madinah":"")+'" aria-hidden="true"><svg viewBox="0 0 140 76" fill="none"><circle cx="103" cy="23" r="12" fill="#f2ca77"/><path d="M0 57l29-15 28 11 33-16 50 21v18H0z" fill="#768051" opacity=".31"/><path d="M12 66h116v6H12z" fill="#f0ddaa"/>'+s.icon+'</svg></div></li>';
  }).join("");
- return '<section class="route-profile track-profile" aria-labelledby="route-heading"><div class="route-title-line"><span aria-hidden="true">✦</span><h2 id="route-heading">مسار وتتبع الرحلة</h2></div><p class="route-description">'+cityInfo[start].name+' ← '+cityInfo[end].name+'</p><div class="track-status" role="status"><strong>'+state+'</strong>'+when+'</div><div class="track-flag">بداية الرحلة</div><div class="route-board">'+road+'<ol class="track-stops">'+cards+'</ol></div><div class="track-flag">العودة</div><p class="route-disclaimer">الحالة بتتحدّث من الشركة. المسار توضيحي، مش تتبّع GPS.</p></section>';
+ return '<section class="route-profile track-profile" aria-labelledby="route-heading"><div class="route-title-line"><span aria-hidden="true">✦</span><h2 id="route-heading">مسار وتتبع الرحلة</h2></div><p class="route-description">'+cityInfo[start].name+' ← '+cityInfo[end].name+'</p><div class="track-status" role="status"><strong>'+state+'</strong>'+when+'</div>'+regionalMap(start,d.progress_stage)+'<div class="track-flag">بداية الرحلة</div><div class="route-board">'+road+'<ol class="track-stops">'+cards+'</ol></div><div class="track-flag">العودة</div><p class="route-disclaimer">الحالة بتتحدّث من الشركة. المسار توضيحي، مش تتبّع GPS.</p></section>';
 }
 let previousTracking=null;
 function render(t){
