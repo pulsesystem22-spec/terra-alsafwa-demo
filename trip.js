@@ -7,92 +7,71 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2});
 const fare=x=>typeof x==="string"&&/^\d+(?:\.\d{1,2})?$/.test(x)?fmt.format(Number(x))+" ج.م.":"";
 const roomNames={double:"الغرفة الثنائية",triple:"الغرفة الثلاثية",quad:"الغرفة الرباعية",quint:"الغرفة الخماسية"};
-function fragment(title,rows){
- return rows.length?'<section class="trip-panel"><h2>'+title+'</h2><dl>'+rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl></section>':'';
+
+function textValue(value){return typeof value==="string"?value.trim():"";}
+function fact(label,value){
+ return value?'<div class="journey-fact"><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>':'';
 }
-
-const cityInfo={
- makkah:{name:"مكة المكرمة",hotel:"makkah",landmark:"المسجد الحرام",icon:'<path d="M45 33 65 26l23 8-20 8z" fill="#4b4530"/><path d="M45 33l23 9v24l-23-8zm23 9 20-8v24l-20 8z" fill="#283229"/><path d="m45 38 23 9 20-8v5l-20 8-23-9z" fill="#d8af5c"/>'},
- madinah:{name:"المدينة المنورة",hotel:"madinah",landmark:"المسجد النبوي",icon:'<path d="M36 63h63V50H36z" fill="#f5e9ca"/><path d="M46 50a21 21 0 0 1 42 0z" fill="#3b6d50"/><path d="M64 25h5v6h-5z" fill="#ba8d42"/><path d="M36 34h6v27h-6zm57-5h6v32h-6z" fill="#f5e9ca"/><path d="m35 35 4-8 4 8zm57-5 4-8 4 8z" fill="#ba8d42"/>'}
-};
-
-const marks={departed:'<path d="M33 40l28 7L83 26l7 3-12 23 18 8-3 5-24-4-12 14-7-2 5-16-24-12z" fill="#58633d"/>',
- transfer:'<path d="M31 52h75v13H31zM38 39h59l9 13H30z" fill="#697651"/><circle cx="46" cy="67" r="6" fill="#303c28"/><circle cx="92" cy="67" r="6" fill="#303c28"/><path d="M42 43h47l7 8H38z" fill="#e8e5c8"/>',
- returned:'<path d="M42 25v42M42 26h39l-7 10 7 10H42" stroke="#63764a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#a9b480"/>'};
-const trackDate=new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"});
-function trackingKey(d) {return JSON.stringify([d.start_city,d.progress_stage,d.progress_at,d.makkah,d.madinah]);}
-
-function regionalMap(start,stage){
- const end=start==="makkah"?"madinah":start==="madinah"?"makkah":"";
- const active=stage==="first"?start:stage==="second"?end:"";
- const first=cityInfo[start]?.name;
- const legend=first?"البداية: "+first:"ترتيب البداية لسه مش محدد";
- const pins=(key,name)=>{
-   const m=key==="madinah";
-   return '<g class="map-pin'+(active===key?' map-pin-live':'')+'"><circle cx="'+(m?137:149)+'" cy="'+(m?39:267)+'" r="7"/><text x="'+(m?162:172)+'" y="'+(m?35:284)+'">'+name+'</text></g>';
- };
- return '<figure class="hejaz-map"><div class="hejaz-map-head"><strong>طريق مكة والمدينة</strong><span>'+legend+'</span></div>'+
- '<svg class="hejaz-map-art" viewBox="0 0 340 308" role="img" aria-label="مسار توضيحي: المدينة المنورة شمالًا ومكة المكرمة جنوبًا، شرق البحر الأحمر" xmlns="http://www.w3.org/2000/svg">'+
- '<defs><linearGradient id="hejaz-ground" x2="1" y2="1"><stop stop-color="#c1ae80"/><stop offset="1" stop-color="#8e8c5b"/></linearGradient><pattern id="hejaz-texture" width="40" height="34" patternUnits="userSpaceOnUse"><path d="M0 30 16 16l5 3 6-10 13 8M6 2l9 7 6-4 10 4" fill="none" stroke="#eee2bc" stroke-opacity=".25"/></pattern></defs>'+
- '<rect width="340" height="308" fill="url(#hejaz-ground)"/><rect width="340" height="308" fill="url(#hejaz-texture)"/>'+
- '<path d="M0 44c13 12 12 25 23 39s13 30 28 38 10 27 21 41 5 37 22 45 9 35 21 53 3 29 21 48H0z" fill="#3e6660"/>'+
- '<path d="M116 29c10-9 45-18 75-14 24 4 32 20 33 45 1 19 32 30 56 24m-175 22c26-9 46 5 60 22 14 18 14 36 49 43 22 5 66-13 85 10M108 196c16 2 22 19 39 24 16 6 48 1 68-11 16-8 43-6 62 5m-60 61c15-23 58-38 87-27" fill="none" stroke="#d4c498" stroke-opacity=".65" stroke-width="1.4"/>'+
- '<path class="map-connector" d="M137 39 C138 58 168 62 171 78 S193 91 192 111 179 134 191 148 202 167 195 182 221 202 201 218 183 237 170 242 159 260 149 267" fill="none"/>'+
- pins("madinah","المدينة المنورة")+pins("makkah","مكة المكرمة")+
- '<text x="19" y="179" class="hejaz-water-label">البحر الأحمر</text><path d="M307 51v-21m-5 7 5-8 5 8" fill="none" stroke="#243b2d" stroke-width="1.5"/><text x="291" y="64" class="hejaz-compass">شمال</text></svg>'+
- '<figcaption>اتجاه الطريق مرسوم للتوضيح، مش خريطة ملاحة ولا موقع حي.</figcaption></figure>';
+function cash(d){
+ const lines=Object.entries(roomNames).map(([k,l])=>fact(l,fare(d[k]))).filter(Boolean);
+ return lines.length||textValue(d.price_note)?'<aside class="journey-card journey-side-note"><h3>أسعار الغرف</h3><dl>'+lines.join("")+'</dl>'+(textValue(d.price_note)?'<p>'+esc(d.price_note)+'</p>':'')+'</aside>':'';
 }
-
-function route(d){
- const start=d.start_city,known=start==="makkah"||start==="madinah",end=start==="makkah"?"madinah":"makkah";
- if(!known){
-  const cities=Object.values(cityInfo).map(c=>'<li><strong>'+c.name+'</strong>'+(typeof d[c.hotel]==="string"&&d[c.hotel]?'<p>الإقامة: '+esc(d[c.hotel])+'</p>':'')+'</li>').join("");
-  return '<section class="route-profile"><div class="route-title-line"><span aria-hidden="true">✦</span><h2>محطات الرحلة</h2></div><p class="route-description">ترتيب البداية لسه مش محدد.</p><ul class="track-unsorted">'+cities+'</ul>'+regionalMap()+'</section>';
- }
- const mk=(key,city)=>{
-   const c=cityInfo[city],hotel=typeof d[c.hotel]==="string"?d[c.hotel].trim():"";
-   return {key,title:c.name,note:hotel?"الإقامة: "+hotel:c.landmark,icon:c.icon,kind:city};
- };
- const stops=[{key:"departed",title:"بداية السفر",note:"الانطلاق في الرحلة",icon:marks.departed},mk("first",start),
- {key:"transfer",title:"الانتقال بين المدينتين",note:"الطريق إلى "+cityInfo[end].name,icon:marks.transfer},mk("second",end),
- {key:"returned",title:"العودة",note:"نهاية الرحلة",icon:marks.returned}];
- const stage=stops.findIndex(s=>s.key===d.progress_stage);
- const state=stage===4?"تمت العودة":stage===2?"في الطريق إلى "+cityInfo[end].name:stage>=0?"المرحلة الحالية: "+stops[stage].title:"الرحلة لسه ما بدأتش";
- const updated=typeof d.progress_at==="string"?new Date(d.progress_at):null;
- const when=updated&&!Number.isNaN(updated.valueOf())?'<small class="track-updated">آخر تحديث: '+esc(trackDate.format(updated))+' بتوقيت مصر</small>':'';
- const roadPath="M60 1 C39 16 94 26 60 42 C25 63 27 105 60 126 C99 145 95 189 60 210 C28 232 20 271 60 294 C96 321 103 354 60 378 C30 399 36 411 60 419";
- const road='<svg class="track-road" viewBox="0 0 120 420" preserveAspectRatio="none" aria-hidden="true"><path d="'+roadPath+'" stroke="#727857" stroke-width="18" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/><path d="'+roadPath+'" stroke="#fff8e5" stroke-width="1.6" stroke-dasharray="5 7" fill="none" vector-effect="non-scaling-stroke"/></svg>';
- const cards=stops.map((s,i)=>{
-   const status=i===stage&&stage!==4?"current":i<stage||stage===4?"done":"next";
-   const label=status==="current"?"الحالية":status==="done"?"تمت":"قادمة";
-   return '<li class="track-stop track-'+status+'"'+(status==="current"?' aria-current="step"':'')+'><div class="track-copy"><span class="track-stage">'+label+'</span><h3>'+s.title+'</h3><p>'+esc(s.note)+'</p></div><span class="track-pin" aria-hidden="true">'+(status==="done"?"✓":fmt.format(i+1))+'</span><div class="track-card '+(s.kind==="madinah"?"track-madinah":"")+'" aria-hidden="true"><svg viewBox="0 0 140 76" fill="none"><circle cx="103" cy="23" r="12" fill="#f2ca77"/><path d="M0 57l29-15 28 11 33-16 50 21v18H0z" fill="#768051" opacity=".31"/><path d="M12 66h116v6H12z" fill="#f0ddaa"/>'+s.icon+'</svg></div></li>';
+function features(d){
+ const items=textValue(d.includes).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ return items.length?'<aside class="journey-card journey-side-note"><h3>مزايا البرنامج</h3><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></aside>':'';
+}
+function poster(t){
+ return t.has_photo===true?'<figure class="journey-poster"><img src="'+api+'?published_photo='+encodeURIComponent(t.id)+'" alt="صورة إعلان الرحلة" decoding="async" referrerpolicy="no-referrer"></figure>':'';
+}
+function miniMap(){
+ return '<figure class="journey-map"><svg viewBox="0 0 260 190" role="img" aria-label="المدينة المنورة شمالًا ومكة المكرمة جنوبًا على مسار تقريبي شرق البحر الأحمر"><defs><linearGradient id="journey-land" x2="1" y2="1"><stop stop-color="#d0c197"/><stop offset="1" stop-color="#a2a16f"/></linearGradient></defs><rect width="260" height="190" fill="url(#journey-land)"/><path d="M0 23c21 11 20 35 35 50 11 12 15 33 39 47s9 47 26 70H0Z" fill="#5c8279"/><path d="M102 21c25-7 56-8 83 5s33 42 57 43m-130 57c36-11 59 13 104 6" fill="none" stroke="#e8dabc" stroke-width="2" opacity=".55"/><path d="M103 33 C104 49 128 50 135 65 S131 91 151 104 S160 125 139 138 S121 149 116 159" fill="none" stroke="#70582d" stroke-opacity=".45" stroke-width="7"/><path d="M103 33 C104 49 128 50 135 65 S131 91 151 104 S160 125 139 138 S121 149 116 159" fill="none" stroke="#ffe284" stroke-width="3.8" stroke-linecap="round"/><circle cx="103" cy="33" r="5" fill="#ffe284"/><circle cx="116" cy="159" r="5" fill="#ffe284"/><g class="journey-map-labels"><text x="112" y="29">المدينة</text><text x="128" y="170">مكة</text></g></svg><figcaption>مسار توضيحي بين المدينتين</figcaption></figure>';
+}
+const place={makkah:"مكة المكرمة",madinah:"المدينة المنورة"};
+function cityCard(city,d,stageLabel){
+ return '<article class="journey-card journey-city journey-'+city+'"><span class="journey-kicker">'+stageLabel+'</span><h2>'+place[city]+'</h2>'+(textValue(d[city])?'<dl>'+fact("الفندق",textValue(d[city]))+'</dl>':'')+'</article>';
+}
+function dates(hijri,greg){
+ return fact("بالهجري",textValue(hijri))+fact("بالميلادي",textValue(greg));
+}
+function leg(t,d){
+ const from=d.start_city,ordered=Object.hasOwn(place,from),to=from==="makkah"?"madinah":"makkah";
+ const starts='<article class="journey-card journey-start"><span class="journey-kicker">بداية الرحلة · '+(t.kind==="hajj"?"حج":"عمرة")+'</span><h1 id="trip-title">'+esc(t.title)+'</h1><dl>'+dates(d.hijri_out,t.departure)+fact("مدينة البداية",ordered?place[from]:"لسه مش محددة")+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+fact("خطوط الطيران",textValue(d.airline))+'</dl></article>';
+ const transit='<article class="journey-card"><span class="journey-kicker">بين المدينتين</span><h2>طريق مكة والمدينة</h2>'+miniMap()+'</article>';
+ const end='<article class="journey-card journey-end"><span class="journey-kicker">نهاية الرحلة</span><h2>العودة</h2><dl>'+dates(d.hijri_back,t.return)+'</dl></article>';
+ const stay=textValue(d.hotel_note)?'<aside class="journey-card journey-side-note"><h3>ملاحظات السكن</h3><p>'+esc(d.hotel_note)+'</p></aside>':'';
+ const items=ordered?[
+   ["departed","بداية السفر",starts,poster(t)],
+   ["first","الوصول إلى "+place[from],cityCard(from,d,"المحطة الأولى"),stay],
+   ["transfer","في الطريق إلى "+place[to],transit,features(d)],
+   ["second","الوصول إلى "+place[to],cityCard(to,d,"المحطة التانية"),cash(d)],
+   ["returned","تمت العودة",end,""]
+ ]:[
+   ["departed","بداية السفر",starts,poster(t)],
+   ["","محطات الإقامة",'<article class="journey-card"><span class="journey-kicker">من غير ترتيب محدد</span><h2>الإقامة في مكة والمدينة</h2><dl>'+fact(place.makkah,textValue(d.makkah))+fact(place.madinah,textValue(d.madinah))+fact("ملاحظات السكن",textValue(d.hotel_note))+'</dl></article>',features(d)],
+   ["transfer","طريق مكة والمدينة",transit,cash(d)],
+   ["returned","تمت العودة",end,""]
+ ];
+ const current=ordered?items.findIndex(([code])=>code===d.progress_stage):-1;
+ const date=typeof d.progress_at==="string"?new Date(d.progress_at):null;
+ const updated=ordered&&date&&!Number.isNaN(date.valueOf())?'<small>آخر تحديث: '+esc(new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}).format(date))+' بتوقيت مصر</small>':'';
+ const state=ordered?(current<0?"الرحلة لسه ما بدأتش":current===items.length-1?"تمت العودة":items[current][1]):"ترتيب المدينتين لسه مش محدد";
+ const rows=items.map(([,title,main,side],i)=>{
+   const first=i===0,last=i===items.length-1,status=current===items.length-1||i<current?"complete":i===current?"current":"next";
+   const top=i%2===0?"C 22 13 22 32 40 50":"C 58 13 58 32 40 50",bottom=i%2===0?"C 58 66 58 86 40 100":"C 22 66 22 86 40 100";
+   const path=first?"M40 50 "+bottom:last?"M40 0 "+top:"M40 0 "+top+" "+bottom;
+   const svg='<svg class="journey-spine" viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+path+'" class="journey-road-fill"/><path d="'+path+'" class="journey-road-dash"/></svg>';
+   const tag=first?"البداية":last?"النهاية":ordered?fmt.format(i+1):"•";
+   return '<li class="journey-step journey-'+status+'"'+(status==="current"?' aria-current="step"':'')+'>'+svg+'<div class="journey-pin" aria-label="'+esc(title)+'">'+tag+'</div><div class="journey-main">'+main+'</div>'+(side?'<div class="journey-extra">'+side+'</div>':'')+'</li>';
  }).join("");
- return '<section class="route-profile track-profile" aria-labelledby="route-heading"><div class="route-title-line"><span aria-hidden="true">✦</span><h2 id="route-heading">مسار وتتبع الرحلة</h2></div><p class="route-description">'+cityInfo[start].name+' ← '+cityInfo[end].name+'</p><div class="track-status" role="status"><strong>'+state+'</strong>'+when+'</div>'+regionalMap(start,d.progress_stage)+'<div class="track-flag">بداية الرحلة</div><div class="route-board">'+road+'<ol class="track-stops">'+cards+'</ol></div><div class="track-flag">العودة</div><p class="route-disclaimer">الحالة بتتحدّث من الشركة. المسار توضيحي، مش تتبّع GPS.</p></section>';
+ return '<div class="journey-status" role="status"><strong>'+esc(state)+'</strong>'+updated+'</div><ol class="journey-steps" aria-label="مسار الرحلة من البداية للنهاية">'+rows+'</ol>';
 }
 let previousTracking=null;
+function details(t){return t.details&&typeof t.details==="object"?t.details:{};}
+function trackingKey(t){return JSON.stringify([t.id,t.title,t.kind,t.departure,t.return,t.has_photo,details(t)]);}
 function render(t){
- const d=t.details&&typeof t.details==="object"?t.details:{};
- const str=x=>typeof x==="string"?x.trim():"";
- const kind=t.kind==="hajj"?"حج":"عمرة";
- const out=[str(d.hijri_out),str(t.departure)].filter(Boolean).join(" / ");
- const back=[str(d.hijri_back),str(t.return)].filter(Boolean).join(" / ");
- const prices=Object.entries(roomNames).map(([k,l])=>[l,fare(d[k])]).filter(([,v])=>v);
- const hotels=[["فندق مكة",str(d.makkah)],["فندق المدينة",str(d.madinah)],["ملاحظات السكن",str(d.hotel_note)]].filter(([,v])=>v);
- const features=str(d.includes).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const art=t.has_photo===true?'<figure class="trip-poster"><img src="'+api+'?published_photo='+encodeURIComponent(t.id)+'" alt="صورة إعلان رحلة '+esc(t.title)+'" decoding="async" referrerpolicy="no-referrer"></figure>':'';
- previousTracking=trackingKey(d);
  document.title=t.title+" | تيرا الصفوة";
- content.innerHTML='<article aria-labelledby="trip-title"><div class="trip-detail-hero">'+
- '<span class="trip-kind-badge">'+kind+'</span><h1 id="trip-title">'+esc(t.title)+'</h1>'+
- (str(d.days)?'<p>مدة الرحلة: '+esc(d.days)+' يوم</p>':'')+'</div>'+
- '<div id="trip-route-island">'+route(d)+'</div>'+
- art+
- fragment("مواعيد الرحلة",[["السفر",out],["العودة",back]].filter(([,v])=>v))+
- fragment("الفنادق والإقامة",hotels)+
- fragment("أسعار الغرف",prices.concat(str(d.price_note)?[["ملاحظات الأسعار",str(d.price_note)]]:[]))+
- fragment("الطيران",str(d.airline)?[["خطوط الطيران",str(d.airline)]]:[])+
- (features.length?'<section class="trip-panel"><h2>مزايا البرنامج</h2><ul class="trip-features">'+features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>':'')+
- '</article>';
+ previousTracking=trackingKey(t);
+ content.innerHTML='<article id="trip-route-island" aria-labelledby="trip-title">'+leg(t,details(t))+'</article>';
 }
 async function load(){
  if(!validId){content.innerHTML='<p class="trip-list-empty" role="status">رابط الرحلة مش صحيح.</p>';return;}
@@ -124,8 +103,8 @@ async function refreshTracking(){
    const body=await r.json();if(!Array.isArray(body.trips))return;
    const t=body.trips.find(x=>x&&x.id===Number(rawId));
    if(!t){content.innerHTML='<p class="trip-list-empty" role="status">الرحلة دي مش متاحة حاليًا.</p>';return;}
-   const d=t.details&&typeof t.details==="object"?t.details:{},key=trackingKey(d);
-   if(key!==previousTracking){island.innerHTML=route(d);previousTracking=key;}
+   const key=trackingKey(t);
+   if(key!==previousTracking){render(t);}
  }catch(e){}finally{clearTimeout(timer);refreshing=false;}
 }
 window.addEventListener("pageshow",e=>{if(e.persisted)refreshTracking();});
