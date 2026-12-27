@@ -116,3 +116,14 @@
 .journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dt{font-weight:400}
 .journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dt::after{content:": ";margin-inline-end:.13em}
 .journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dd{font-weight:700}
+
+.journey-direction{display:flex;flex-wrap:wrap;align-items:center;gap:.26rem .38rem;width:fit-content;max-width:100%;padding:.28rem .5rem;border:1px solid #d5cda9;border-radius:9px;background:#edf0da;color:#394a32;font-size:.84rem;font-weight:800}
+.journey-direction span[aria-hidden]{font-size:1.18em}
+.journey-hotel-photo{margin:0;overflow:hidden;border:3px solid #fffaf0;border-radius:12px;background:#fffaf0;box-shadow:0 3px 10px #4b392f25}
+.journey-hotel-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#ede5d3}
+.journey-hotel-photo figcaption{text-align:center;padding:.2rem .3rem;color:#414a33;font-size:.78rem;overflow-wrap:anywhere}
+.journey-hotel-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:.5rem;margin-top:.5rem}
+.journey-hajj-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.85rem;align-items:start;margin:1.05rem auto;max-width:760px}
+.journey-hajj-summary>.journey-card{border:1px solid #e0d4b8;background:#fffaf0;border-radius:12px;padding:.75rem}
+.journey-hajj-time{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:.75rem}
+@media(max-width:620px){.journey-hajj-summary{grid-template-columns:1fr}.journey-hajj-summary>.journey-poster{max-width:75%;margin-inline:auto}.journey-direction{font-size:.75rem}}

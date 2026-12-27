@@ -46,27 +46,45 @@ function cityArt(city){return '<figure class="journey-illustration journey-illus
 function hero(t){
  return '<div class="journey-cover">'+landscape("route",true)+'<div class="journey-cover-copy"><p class="journey-eyebrow"><span></span> تيرا الصفوة <span></span></p><h1 id="trip-title">'+esc(t.title)+'</h1><p class="journey-cover-sub">'+(t.kind==="hajj"?"رحلة حج":"رحلة عمرة")+' <span>✦</span> مكة المكرمة والمدينة المنورة</p><span class="journey-ribbon">محطات الرحلة من السفر للعودة</span></div></div>';
 }
+function hotelPhoto(t,d,city){
+ if(!Array.isArray(t.hotel_photos)||!t.hotel_photos.includes(city))return '';
+ const name=textValue(d[city])||"فندق "+place[city];
+ return '<figure class="journey-hotel-photo"><img src="'+api+'?published_photo='+encodeURIComponent(t.id)+'&amp;hotel='+city+'" alt="صورة '+esc(name)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>'+esc(name)+'</figcaption></figure>';
+}
+function lodging(t,d){
+ const photos=["makkah","madinah"].map(city=>hotelPhoto(t,d,city)).filter(Boolean).join("");
+ return '<article class="journey-card journey-lodging"><h2>الإقامة في مكة والمدينة</h2><dl>'+fact(place.makkah,textValue(d.makkah))+fact(place.madinah,textValue(d.madinah))+fact("ملاحظات السكن",textValue(d.hotel_note))+'</dl>'+(photos?'<div class="journey-hotel-gallery">'+photos+'</div>':'')+'</article>';
+}
+function direction(from,to){
+ const short={makkah:"مكة",madinah:"المدينة"};
+ return '<div class="journey-direction" aria-label="من '+place[from]+' إلى '+place[to]+'" dir="rtl"><span>'+short[from]+'</span><span aria-hidden="true">←</span><span>'+short[to]+'</span></div>';
+}
 function cityCard(city,d,stageLabel){
  return '<article class="journey-card journey-city journey-'+city+'"><span class="journey-kicker">'+stageLabel+'</span><h2>'+place[city]+'</h2>'+(textValue(d[city])?'<dl>'+fact("الفندق",textValue(d[city]))+'</dl>':'')+'</article>';
 }
 function dates(hijri,greg){
  return fact("بالهجري",textValue(hijri))+fact("بالميلادي",textValue(greg));
 }
+function hajjOverview(t,d){
+ const times='<article class="journey-card journey-hajj-dates"><h2>مواعيد الحج</h2><div class="journey-hajj-time"><section><h3>السفر</h3><dl>'+dates(d.hijri_out,t.departure)+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+fact("خطوط الطيران",textValue(d.airline))+'</dl></section><section><h3>العودة</h3><dl>'+dates(d.hijri_back,t.return)+'</dl></section></div></article>';
+ return hero(t)+cash(d)+'<section class="journey-hajj-summary" aria-label="بيانات الحج">'+times+poster(t)+lodging(t,d)+features(d)+'</section>';
+}
 function leg(t,d){
+ if(t.kind==="hajj")return hajjOverview(t,d);
  const from=d.start_city,ordered=Object.hasOwn(place,from),to=from==="makkah"?"madinah":"makkah";
  const starts='<article class="journey-card journey-start"><span class="journey-kicker">المحطة الأولى على الطريق</span><h2>بداية الرحلة</h2><dl>'+dates(d.hijri_out,t.departure)+fact("مدينة البداية",ordered?place[from]:"لسه مش محددة")+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+fact("خطوط الطيران",textValue(d.airline))+'</dl></article>';
- const transit='<article class="journey-card"><span class="journey-kicker">بين المدينتين</span><h2>طريق مكة والمدينة</h2>'+(ordered?'<p>'+place[from]+' إلى '+place[to]+'</p>':'')+'</article>';
+ const transit='<article class="journey-card"><span class="journey-kicker">بين المدينتين</span><h2>طريق مكة والمدينة</h2>'+(ordered?direction(from,to):'')+'</article>';
  const end='<article class="journey-card journey-end"><span class="journey-kicker">نهاية الرحلة</span><h2>العودة</h2><dl>'+dates(d.hijri_back,t.return)+'</dl></article>';
  const stay=textValue(d.hotel_note)?'<aside class="journey-card journey-side-note"><h3>ملاحظات السكن</h3><p>'+esc(d.hotel_note)+'</p></aside>':'';
  const items=ordered?[
    ["departed","بداية السفر",starts,poster(t)],
-   ["first","الوصول إلى "+place[from],cityCard(from,d,"محطة الإقامة الأولى"),cityArt(from)+stay],
+   ["first","الوصول إلى "+place[from],cityCard(from,d,"محطة الإقامة الأولى"),(hotelPhoto(t,d,from)||cityArt(from))+stay],
    ["transfer","في الطريق إلى "+place[to],transit,features(d)],
-   ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),cityArt(to)],
+   ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),hotelPhoto(t,d,to)||cityArt(to)],
    ["returned","تمت العودة",end,landscape("route",true)]
  ]:[
    ["departed","بداية السفر",starts,poster(t)],
-   ["","محطات الإقامة",'<article class="journey-card"><span class="journey-kicker">من غير ترتيب محدد</span><h2>الإقامة في مكة والمدينة</h2><dl>'+fact(place.makkah,textValue(d.makkah))+fact(place.madinah,textValue(d.madinah))+fact("ملاحظات السكن",textValue(d.hotel_note))+'</dl></article>',features(d)],
+   ["","محطات الإقامة",lodging(t,d),features(d)],
    ["transfer","طريق مكة والمدينة",transit,""],
    ["returned","تمت العودة",end,landscape("route",true)]
  ];
@@ -106,14 +124,15 @@ function fitRoute(){
 
 let previousTracking=null;
 function details(t){return t.details&&typeof t.details==="object"?t.details:{};}
-function trackingKey(t){return JSON.stringify([t.id,t.title,t.kind,t.departure,t.return,t.has_photo,details(t)]);}
+function trackingKey(t){return JSON.stringify([t.id,t.title,t.kind,t.departure,t.return,t.has_photo,t.hotel_photos,details(t)]);}
 function render(t){
  document.title=t.title+" | تيرا الصفوة";
  previousTracking=trackingKey(t);
  resizeRoute?.disconnect();
  content.innerHTML='<article id="trip-route-island" aria-labelledby="trip-title">'+leg(t,details(t))+'</article>';
  fitRoute();
- if(typeof ResizeObserver==='function'){resizeRoute=new ResizeObserver(fitRoute);resizeRoute.observe(content.querySelector('.journey-route-board'));content.querySelectorAll('.journey-step').forEach(row=>resizeRoute.observe(row));}
+ const board=content.querySelector('.journey-route-board');
+ if(board&&typeof ResizeObserver==='function'){resizeRoute=new ResizeObserver(fitRoute);resizeRoute.observe(board);content.querySelectorAll('.journey-step').forEach(row=>resizeRoute.observe(row));}
 }
 async function load(){
  if(!validId){content.innerHTML='<p class="trip-list-empty" role="status">رابط الرحلة مش صحيح.</p>';return;}
