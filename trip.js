@@ -58,6 +58,9 @@ function hotelPhoto(t,d,city){
  const name=textValue(d[city])||"فندق "+place[city];
  return '<figure class="journey-hotel-photo"><img src="'+api+'?published_photo='+encodeURIComponent(t.id)+'&amp;hotel='+city+'" alt="صورة '+esc(name)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>'+esc(name)+'</figcaption></figure>';
 }
+function firstHotelPhoto(t,d,city){
+ return hotelPhoto(t,d,city)||'<div class="journey-hotel-empty"><span>صورة الفندق لم تُضف بعد</span></div>';
+}
 function lodging(t,d){
  const photos=["makkah","madinah"].map(city=>hotelPhoto(t,d,city)).filter(Boolean).join("");
  return '<article class="journey-card journey-lodging"><h2>الإقامة في مكة والمدينة</h2><dl>'+fact(place.makkah,textValue(d.makkah))+fact(place.madinah,textValue(d.madinah))+fact("ملاحظات السكن",textValue(d.hotel_note))+'</dl>'+(photos?'<div class="journey-hotel-gallery">'+photos+'</div>':'')+'</article>';
@@ -85,7 +88,7 @@ function leg(t,d){
  const stay=textValue(d.hotel_note)?'<aside class="journey-card journey-side-note"><h3>ملاحظات السكن</h3><p>'+esc(d.hotel_note)+'</p></aside>':'';
  const items=ordered?[
    ["departed","مرحلة الطيران",starts,planeArt()],
-   ["first","الوصول إلى "+place[from],cityCard(from,d,"محطة الإقامة الأولى"),(hotelPhoto(t,d,from)||cityArt(from))+stay],
+   ["first","الوصول إلى "+place[from],cityCard(from,d,"الفندق الأول"),firstHotelPhoto(t,d,from)+stay],
    ["transfer","في الطريق إلى "+place[to],transit,features(d)],
    ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),hotelPhoto(t,d,to)||cityArt(to)],
    ["returned","تمت العودة",end,landscape("route",true)]

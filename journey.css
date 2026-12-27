@@ -134,3 +134,6 @@
 .journey-trip-ad summary{cursor:pointer;font-weight:800}
 .journey-trip-ad .journey-poster{transform:none;margin:.55rem auto 0;max-width:100%}
 @media(max-width:620px){.journey-plane-art{width:93%;border-width:3px}}
+
+/* The first hotel photo follows the published Umrah city order. */
+.journey-hotel-empty{display:grid;place-items:center;min-height:5rem;aspect-ratio:4/3;padding:.42rem;border:1px dashed #b6a57c;border-radius:12px;background:#f1e8d4;color:#514a34;text-align:center;font-size:clamp(.72rem,2vw,.94rem);line-height:1.45}
