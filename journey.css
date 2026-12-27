@@ -137,3 +137,8 @@
 
 .journey-hotel-art{transform:rotate(1.3deg)}
 .journey-hotel-art figcaption{background:#fffaef;text-align:center;padding:.15rem .28rem .22rem;color:#4c513c;font-size:clamp(.64rem,1.7vw,.81rem);line-height:1.35}
+
+/* Keep illustrated stop details level with the photo, not with the notes below it. */
+.journey-route-board .journey-step:has(.journey-extra):has(.journey-start, .journey-city) > :is(.journey-main, .journey-extra) {
+  align-self: start;
+}
