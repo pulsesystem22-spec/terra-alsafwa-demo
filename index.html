@@ -1,6 +1,5 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="نسخة تجريبية من تيرا الصفوة للحج والعمرة"><title>تيرا الصفوة | الحج والعمرة</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pilgrim.css?v=1">
+<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="نسخة تجريبية من تيرا الصفوة للحج والعمرة"><title>تيرا الصفوة | الحج والعمرة</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pilgrim.css?v=2">
 <header><a class="brand" href="#trips"><img src="logo.jpg" alt=""><span>تيرا الصفوة<small>لرحلات الحج والعمرة</small></span></a><nav aria-label="عرض النسخة"><button id="visitor" type="button">الرحلات</button><button id="office" type="button">لوحة الشركة</button></nav></header>
-<aside class="notice">معاينة تجريبية فقط • الرحلات والأسعار أمثلة • مفيش طلبات حجز بتتبعت للشركة • لا تدخل بيانات حقيقية</aside>
 <main id="visitorView" class="pilgrim-app">
 <section class="pilgrim-hero" aria-labelledby="pilgrim-title">
   <div class="pilgrim-copy"><span class="pilgrim-kicker">رحلات الحج والعمرة</span>
@@ -20,11 +19,10 @@
 </section>
 <section id="trips" class="pilgrim-trips" aria-labelledby="trip-list-title">
   <div class="pilgrim-sectionhead"><div><span class="pilgrim-overline">اختار وجهتك</span><h2 id="trip-list-title">برامج الرحلات</h2></div><div class="filters" id="filter" aria-label="نوع الرحلة"></div></div>
-  <div id="cards" class="cards"></div>
-  <div class="pilgrim-note"><span aria-hidden="true">✦</span><div><strong>اعرف تفاصيل رحلتك قبل ما تختار</strong><p>البرامج والأسعار هنا أمثلة للمعاينة، ومفيش حجز بيتبعت للشركة.</p></div></div>
+  <div id="cards" class="cards"><p class="trip-list-empty">مفيش رحلات معلنة حاليًا.</p></div>
 </section>
 </main>
 <main id="officeView" class="section" hidden><div class="sectionhead"><div><span class="eyebrow">وضع الموظف التجريبي</span><h1>لوحة الشركة</h1><p>تابع الطلبات وسجّل المدفوعات وحالة المستندات.</p></div><button class="primary" type="button" id="newTrip">إضافة برنامج</button></div><div id="stats" class="stats"></div><section class="box"><h2>طلبات الحجز</h2><p id="staffEmpty">لسه مفيش طلبات. جرّب تبعت طلب من صفحة الرحلات.</p><div id="bookings"></div></section><section class="box"><h2>إدارة البرامج</h2><div id="programs"></div></section></main>
 <footer>تيرا الصفوة للحج والعمرة <span>•</span> معاينة للتجربة فقط</footer>
 <dialog id="modal"><button type="button" class="close" id="closeModal" aria-label="إغلاق">×</button><div id="modalBody"></div></dialog><p id="toast" role="status" hidden></p>
-<script type="module" src="app.js?v=pilgrim-ui"></script></html>
+<script type="module" src="app.js?v=trips-empty"></script></html>
