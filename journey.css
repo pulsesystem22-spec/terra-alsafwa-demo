@@ -50,3 +50,24 @@
  .journey-illustration{width:min(76%,210px);margin-inline:auto}.journey-extra>.journey-sketch{max-width:145px}
  .journey-fact{grid-template-columns:minmax(65px,.65fr) minmax(0,1fr)}.journey-fact dd{font-size:.86rem}
 }
+
+/* Keep the approved traced road on the physical centre of the viewport. */
+.journey-route-board{position:relative;--route-width:124px}
+.journey-route-trace{width:var(--route-width);height:0;position:absolute;z-index:0;left:50%;top:0;transform:translateX(-50%);overflow:visible;pointer-events:none;visibility:hidden}
+.journey-route-trace.is-fit{visibility:visible}
+.trace-edge,.trace-road,.trace-marks{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trace-edge{stroke:#fff6df;stroke-width:20px}.trace-road{stroke:#6a7046;stroke-width:15px}.trace-marks{stroke:#f5e5ad;stroke-width:1.5px;stroke-dasharray:5 6}
+.journey-route-board .journey-steps{--spine:var(--route-width);position:relative}
+.journey-route-board .journey-pin{transform:translateX(var(--trace-x,0px))}
+.journey-route-board .journey-main::after{display:none}
+@media(max-width:620px){
+ .journey-route-board{--route-width:55px}
+ .journey-route-board .journey-step{grid-template-columns:minmax(0,1fr) var(--spine) minmax(0,1fr);grid-template-rows:auto;gap:0;min-height:134px}
+ .journey-route-board .journey-pin{grid-column:2;grid-row:1}
+ .journey-route-board .journey-main,.journey-route-board .journey-step:nth-child(even) .journey-extra{grid-column:1;grid-row:1;padding-inline:.12rem}
+ .journey-route-board .journey-extra,.journey-route-board .journey-step:nth-child(even) .journey-main{grid-column:3;grid-row:1;padding-inline:.12rem}
+ .journey-route-board .journey-card h2{font-size:clamp(1rem,4.4vw,1.35rem)}
+ .journey-route-board .journey-fact{grid-template-columns:minmax(0,1fr);gap:.08rem}
+ .journey-route-board .journey-side-note{padding:.4rem .35rem}
+ .journey-route-board .trace-edge{stroke-width:15px}.journey-route-board .trace-road{stroke-width:11px}
+}
