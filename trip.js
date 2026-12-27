@@ -38,6 +38,10 @@ function flightFacts(d,returning=false){
  return fact("الخطوط الجوية",textValue(airline))+fact("رقم الرحلة",textValue(number))
    +fact("الإقلاع",/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)?time+" بتوقيت مطار الإقلاع":"");
 }
+function transferTransport(d){
+ const vehicle=textValue(d.transfer_transport);
+ return vehicle?'<aside class="journey-card journey-side-note"><h3>وسيلة المواصلات</h3><p>'+esc(vehicle)+'</p></aside>':'';
+}
 function poster(t){
  return t.has_photo===true?'<figure class="journey-poster"><img src="'+api+'?published_photo='+encodeURIComponent(t.id)+'" alt="صورة إعلان الرحلة" decoding="async" referrerpolicy="no-referrer"></figure>':'';
 }
@@ -101,13 +105,13 @@ function leg(t,d){
  const items=ordered?[
    ["departed","مرحلة الطيران",starts,planeArt(true)],
    ["first","الوصول إلى "+place[from],cityCard(from,d,"الفندق الأول"),hotelStagePhoto(t,d,from)+stay],
-   ["transfer","في الطريق إلى "+place[to],transit,features(d)],
+   ["transfer","في الطريق إلى "+place[to],transit,transferTransport(d)],
    ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),hotelStagePhoto(t,d,to)],
    ["returned","تمت العودة",end,planeArt(false)]
  ]:[
    ["departed","مرحلة الطيران",starts,planeArt(true)],
-   ["","محطات الإقامة",lodging(t,d),features(d)],
-   ["transfer","طريق مكة والمدينة",transit,""],
+   ["","محطات الإقامة",lodging(t,d),""],
+   ["transfer","طريق مكة والمدينة",transit,transferTransport(d)],
    ["returned","تمت العودة",end,planeArt(false)]
  ];
  const current=ordered?items.findIndex(([code])=>code===d.progress_stage):-1;
@@ -119,7 +123,7 @@ function leg(t,d){
    const tag=fmt.format(i+1); const flag=first?"البداية":last?"النهاية":"";
    return '<li class="journey-step journey-'+status+'"'+(status==="current"?' aria-current="step"':'')+'>'+'<div class="journey-pin" aria-label="'+esc(title)+'">'+tag+(flag?'<span class="journey-flag">'+flag+'</span>':'')+'</div><div class="journey-main">'+main+'</div>'+(side?'<div class="journey-extra">'+side+'</div>':'')+'</li>';
  }).join("");
- return hero(t)+cash(d)+'<div class="journey-status" role="status"><strong>'+esc(state)+'</strong>'+updated+'</div><div class="journey-route-board" data-reverse="'+(from==='makkah'?'yes':'no')+'">'+routeDrawing(from==='makkah')+'<ol class="journey-steps" aria-label="مسار الرحلة من البداية للنهاية">'+rows+'</ol></div>'+(t.has_photo===true?'<details class="journey-trip-ad"><summary>إعلان الرحلة</summary>'+poster(t)+'</details>':'');
+ return hero(t)+cash(d)+'<div class="journey-status" role="status"><strong>'+esc(state)+'</strong>'+updated+'</div><div class="journey-route-board" data-reverse="'+(from==='makkah'?'yes':'no')+'">'+routeDrawing(from==='makkah')+'<ol class="journey-steps" aria-label="مسار الرحلة من البداية للنهاية">'+rows+'</ol></div>'+features(d)+(t.has_photo===true?'<details class="journey-trip-ad"><summary>إعلان الرحلة</summary>'+poster(t)+'</details>':'');
 }
 
 let resizeRoute=null;
