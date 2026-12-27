@@ -1,9 +1,30 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="نسخة تجريبية من تيرا الصفوة للحج والعمرة"><title>تيرا الصفوة | الحج والعمرة</title><link rel="stylesheet" href="style.css">
+<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="نسخة تجريبية من تيرا الصفوة للحج والعمرة"><title>تيرا الصفوة | الحج والعمرة</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pilgrim.css?v=1">
 <header><a class="brand" href="#trips"><img src="logo.jpg" alt=""><span>تيرا الصفوة<small>لرحلات الحج والعمرة</small></span></a><nav aria-label="عرض النسخة"><button id="visitor" type="button">الرحلات</button><button id="office" type="button">لوحة الشركة</button></nav></header>
 <aside class="notice">معاينة تجريبية فقط • الرحلات والأسعار أمثلة • مفيش طلبات حجز بتتبعت للشركة • لا تدخل بيانات حقيقية</aside>
-<main id="visitorView"><section class="hero"><div><span class="eyebrow">تيرا الصفوة للسياحة</span><h1>رحلتك إلى<br>مكة والمدينة</h1><p>استعرض برامج الحج والعمرة، وشوف تفاصيل الرحلة وجرّب خطوات الحجز من غير إرسال طلب فعلي.</p><a class="primary" href="#trips">استعرض الرحلات</a></div><div class="emblem"><img src="logo.jpg" alt="شعار تيرا للسياحة، حج وعمرة"></div></section>
-<section id="trips" class="section"><div class="sectionhead"><div><h2>برامج الرحلات</h2><p>اختار البرنامج وشوف المدة والإقامة والسعر التجريبي.</p></div><div class="filters" id="filter" aria-label="نوع الرحلة"></div></div><div id="cards" class="cards"></div></section></main>
+<main id="visitorView" class="pilgrim-app">
+<section class="pilgrim-hero" aria-labelledby="pilgrim-title">
+  <div class="pilgrim-copy"><span class="pilgrim-kicker">رحلات الحج والعمرة</span>
+  <h1 id="pilgrim-title">رحلتك إلى<br><em>مكة والمدينة</em></h1>
+  <p>شوف البرامج والمدة والإقامة، واختار الرحلة اللي تناسبك.</p>
+  <a class="pilgrim-cta" href="#trips">استعرض الرحلات <span aria-hidden="true">↙</span></a></div>
+  <div class="pilgrim-art" aria-hidden="true">
+    <svg class="route-art" viewBox="0 0 360 250" fill="none">
+      <circle cx="190" cy="118" r="108" stroke="#d4f86e" opacity=".27"/><circle cx="190" cy="118" r="78" stroke="#d4f86e" opacity=".45"/>
+      <path d="M36 180c20-64 97-5 135-44s48-102 129-77" stroke="#d4f86e" stroke-width="3" stroke-dasharray="7 8" stroke-linecap="round"/>
+      <path d="M171 91a41 41 0 1 0 43 53 46 46 0 0 1-43-53Z" fill="#d4f86e"/>
+      <circle cx="38" cy="178" r="7" fill="#d4f86e"/><circle cx="297" cy="60" r="7" fill="#d4f86e"/>
+      <path d="M236 95v20m-10-10h20M145 66v14m-7-7h14M250 153v14m-7-7h14" stroke="#edfdb7" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <span class="route-place route-makkah"><i></i> مكة المكرمة</span><span class="route-place route-madinah"><i></i> المدينة المنورة</span>
+  </div>
+</section>
+<section id="trips" class="pilgrim-trips" aria-labelledby="trip-list-title">
+  <div class="pilgrim-sectionhead"><div><span class="pilgrim-overline">اختار وجهتك</span><h2 id="trip-list-title">برامج الرحلات</h2></div><div class="filters" id="filter" aria-label="نوع الرحلة"></div></div>
+  <div id="cards" class="cards"></div>
+  <div class="pilgrim-note"><span aria-hidden="true">✦</span><div><strong>اعرف تفاصيل رحلتك قبل ما تختار</strong><p>البرامج والأسعار هنا أمثلة للمعاينة، ومفيش حجز بيتبعت للشركة.</p></div></div>
+</section>
+</main>
 <main id="officeView" class="section" hidden><div class="sectionhead"><div><span class="eyebrow">وضع الموظف التجريبي</span><h1>لوحة الشركة</h1><p>تابع الطلبات وسجّل المدفوعات وحالة المستندات.</p></div><button class="primary" type="button" id="newTrip">إضافة برنامج</button></div><div id="stats" class="stats"></div><section class="box"><h2>طلبات الحجز</h2><p id="staffEmpty">لسه مفيش طلبات. جرّب تبعت طلب من صفحة الرحلات.</p><div id="bookings"></div></section><section class="box"><h2>إدارة البرامج</h2><div id="programs"></div></section></main>
 <footer>تيرا الصفوة للحج والعمرة <span>•</span> معاينة للتجربة فقط</footer>
 <dialog id="modal"><button type="button" class="close" id="closeModal" aria-label="إغلاق">×</button><div id="modalBody"></div></dialog><p id="toast" role="status" hidden></p>
-<script type="module" src="app.js?v=demo-clarity"></script></html>
+<script type="module" src="app.js?v=pilgrim-ui"></script></html>
