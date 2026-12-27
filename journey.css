@@ -150,9 +150,9 @@
 /* User-supplied decorative pattern, limited to the Umrah route. */
 .journey-route-board{
   background-image:linear-gradient(#fffaf250,#fffaf250),url("journey-pattern-geometric.jpg");
-  background-repeat:no-repeat,repeat-y;
-  background-position:center,center top;
-  background-size:100% 100%,100% auto;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:100% 100%,cover;
   background-color:#f8f1e3;
   border-radius:14px;
 }
