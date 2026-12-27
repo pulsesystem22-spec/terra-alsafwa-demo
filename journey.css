@@ -88,34 +88,34 @@
 .journey-price-note{margin:0;padding:.6rem clamp(.7rem,3vw,1.1rem);border-top:1px solid #e3d7bc;background:#f9f1db;color:#5b4c31;font-size:.86rem;overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext}
 
 /* Compact departure details and a slightly smaller, uncropped poster. */
-.journey-route-board .journey-start{padding-block:.15rem .3rem}
-.journey-start .journey-kicker{font-size:.72rem;line-height:1.3}
-.journey-route-board .journey-start h2{margin:.12rem 0 .42rem;line-height:1.2}
-.journey-route-board .journey-start dl{gap:0}
-.journey-route-board .journey-start .journey-fact{display:block;padding:.25rem 0;line-height:1.43;border-bottom-color:#d8c8a9}
-.journey-start .journey-fact dt,.journey-start .journey-fact dd{display:inline;font-family:inherit}
-.journey-start .journey-fact dt{font-size:.77rem;font-weight:600;color:#586244}
-.journey-start .journey-fact dt::after{content:": ";margin-inline-end:.15em}
-.journey-route-board .journey-start .journey-fact dd{font-size:.86rem;font-weight:750;color:#343e2a;unicode-bidi:isolate;overflow-wrap:anywhere}
+.journey-route-board :is(.journey-start,.journey-end){padding-block:.15rem .3rem}
+:is(.journey-start,.journey-end) .journey-kicker{font-size:.72rem;line-height:1.3}
+.journey-route-board :is(.journey-start,.journey-end) h2{margin:.12rem 0 .42rem;line-height:1.2}
+.journey-route-board :is(.journey-start,.journey-end) dl{gap:0}
+.journey-route-board :is(.journey-start,.journey-end) .journey-fact{display:block;padding:.25rem 0;line-height:1.43;border-bottom-color:#d8c8a9}
+:is(.journey-start,.journey-end) .journey-fact dt,:is(.journey-start,.journey-end) .journey-fact dd{display:inline;font-family:inherit}
+:is(.journey-start,.journey-end) .journey-fact dt{font-size:.77rem;font-weight:600;color:#586244}
+:is(.journey-start,.journey-end) .journey-fact dt::after{content:": ";margin-inline-end:.15em}
+.journey-route-board :is(.journey-start,.journey-end) .journey-fact dd{font-size:.86rem;font-weight:750;color:#343e2a;unicode-bidi:isolate;overflow-wrap:anywhere}
 .journey-route-board .journey-step:first-child .journey-poster{width:fit-content;max-width:86%;margin-inline:auto}
 .journey-route-board .journey-step:first-child .journey-poster img{max-height:340px;height:auto;object-fit:contain}
 @media(max-width:620px){
- .journey-route-board .journey-start .journey-fact{padding:.21rem 0}
+ .journey-route-board :is(.journey-start,.journey-end) .journey-fact{padding:.21rem 0}
  .journey-route-board .journey-step:first-child .journey-poster img{max-height:218px}
 }
 
 /* Amiri, a classical Arabic Naskh face; used only on the marked details. */
 @font-face{font-family:"Tera Amiri";src:url("fonts/Amiri-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Tera Amiri";src:url("fonts/Amiri-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card){font-family:"Tera Amiri","Noto Naskh Arabic","Times New Roman",serif;padding-block:.12rem .32rem}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) h2{font:700 clamp(1.02rem,3.9vw,1.75rem)/1.25 "Tera Amiri","Noto Naskh Arabic","Times New Roman",serif;margin:.12rem 0 .34rem}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-kicker{font-size:.72rem;font-weight:700;line-height:1.25}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) dl{gap:0}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact{display:block;padding:.18rem 0;line-height:1.38}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dt,.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dd{display:inline;color:#434b35;font-size:.83rem;unicode-bidi:isolate}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dt{font-weight:400}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dt::after{content:": ";margin-inline-end:.13em}
-.journey-route-board :is(.journey-start,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dd{font-weight:700}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card){font-family:"Tera Amiri","Noto Naskh Arabic","Times New Roman",serif;padding-block:.12rem .32rem}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) h2{font:700 clamp(1.02rem,3.9vw,1.75rem)/1.25 "Tera Amiri","Noto Naskh Arabic","Times New Roman",serif;margin:.12rem 0 .34rem}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-kicker{font-size:.72rem;font-weight:700;line-height:1.25}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) dl{gap:0}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact{display:block;padding:.18rem 0;line-height:1.38}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dt,.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dd{display:inline;color:#434b35;font-size:.83rem;unicode-bidi:isolate}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dt{font-weight:400}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dt::after{content:": ";margin-inline-end:.13em}
+.journey-route-board :is(.journey-start,.journey-end,.journey-city,.journey-step:nth-child(2) .journey-main .journey-card) .journey-fact dd{font-weight:700}
 
 .journey-direction{display:flex;flex-wrap:wrap;align-items:center;gap:.26rem .38rem;width:fit-content;max-width:100%;padding:.28rem .5rem;border:1px solid #d5cda9;border-radius:9px;background:#edf0da;color:#394a32;font-size:.84rem;font-weight:800}
 .journey-direction span[aria-hidden]{font-size:1.18em}
