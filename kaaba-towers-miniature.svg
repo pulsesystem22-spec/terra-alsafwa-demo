@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="142" viewBox="0 0 160 142">
+<title>ماكيت الكعبة وبرج الساعة وأبراج مكة</title>
+<defs>
+ <linearGradient id="stone" x2="1" y2="1"><stop stop-color="#f4e4bc"/><stop offset="1" stop-color="#baa375"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#87917d"/><stop offset="1" stop-color="#4e6054"/></linearGradient>
+ <g id="tower" stroke-linejoin="round" stroke-width="1.4">
+  <path d="M0 44V7l12-6 17 6v39l-13 8z" fill="url(#stone)" stroke="#786a4e"/>
+  <path d="M16 12v42l13-8V7z" fill="#afa37a" stroke="#786a4e"/>
+  <path d="M0 7l16 5 13-5-17-6z" fill="#f9efd2" stroke="#786a4e"/>
+  <path d="M5 14v29m5-27v29m11-28v29m4-31v28" stroke="#617367"/>
+ </g>
+</defs>
+<ellipse cx="80" cy="128" rx="75" ry="12" fill="#4e452e" opacity=".24"/>
+<path d="M8 108l24-22 76-11 43 25v17l-44 21-65-3-34-13z" fill="#ad9060" stroke="#fff1cb" stroke-width="2"/>
+<path d="M8 108l24-22 76-11 43 25-44 27-65-1z" fill="url(#stone)" stroke="#a18456" stroke-width="1.4"/>
+<use href="#tower" transform="translate(26 53) scale(.94 1.07)"/>
+<use href="#tower" transform="translate(104 48) scale(1.01 1.16)"/>
+<g stroke="#716548" stroke-width="1.5" stroke-linejoin="round">
+ <path d="M61 90V43l8-7V28h6v-8l9-9 8 9v8h5v8l8 7v49l-17 9z" fill="url(#stone)"/>
+ <path d="M67 50h26v44l-11 3-15-6z" fill="url(#glass)"/>
+ <path d="M95 44l10-1v49l-10 5z" fill="#a69063"/>
+ <path d="M71 37h24v12H71z" fill="#5d7061"/>
+ <path d="M76 24h16l-8-13z" fill="#728077"/>
+ <path d="M84 11V3" stroke="#9f7534" stroke-width="2.3"/>
+ <path d="M86 2a5 5 0 1 1-6 4 5 5 0 0 0 6-4Z" fill="#d2a758" stroke="none"/>
+ <circle cx="83" cy="43" r="7.5" fill="#f9edc7" stroke="#94763f"/>
+ <path d="M83 38v5l4 2" fill="none" stroke="#344438" stroke-linecap="round" stroke-width="1.4"/>
+ <path d="M72 53v35m6-35v37m6-37v38m6-38v35" stroke="#cabb90" stroke-width=".8"/>
+</g>
+<use href="#tower" transform="translate(43 62) scale(.7 .77)"/><use href="#tower" transform="translate(96 60) scale(.71 .75)"/>
+<g stroke="#a48659" stroke-width="1.25">
+ <ellipse cx="81" cy="106" rx="58" ry="22" fill="#b99e6f"/>
+ <ellipse cx="81" cy="101" rx="58" ry="22" fill="#fff0cb"/>
+ <ellipse cx="81" cy="101" rx="48" ry="16" fill="#ede2c3"/>
+ <path d="M27 109q54 28 108 0" fill="none"/>
+ <path d="M35 113v5m9-1v5m10-2v5m10-3v5m11-4v5m12-5v5m11-6v5m10-6v5m11-8v5m9-9v5" stroke-linecap="round"/>
+</g>
+<g stroke="#2d322a" stroke-width="1.2" stroke-linejoin="round">
+ <path d="M67 94l16-8 16 8-16 8z" fill="#555343"/>
+ <path d="M67 94l16 8v16l-16-8z" fill="#2c3029"/>
+ <path d="M83 102l16-8v16l-16 8z" fill="#454736"/>
+ <path d="m68 98 15 8 15-8v3l-15 8-15-8z" fill="#d5ac60" stroke="none"/>
+ <path d="m89 111 5-2v4l-5 3z" fill="#c79b4d" stroke="none"/>
+</g></svg>
