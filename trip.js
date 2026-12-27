@@ -47,7 +47,7 @@ function poster(t){
 const routeTrace="M230 54 C231 65 231 69 241 72 C256 77 268 87 281 97 C286 102 280 109 285 114 C292 121 304 124 312 132 C320 141 315 156 313 166 C309 176 312 185 310 194 C307 203 308 215 314 223 C320 231 334 231 333 239 C332 247 325 255 326 264 C326 274 335 281 339 287 C343 294 338 301 339 310 C339 320 351 329 350 340 C349 351 337 356 336 368 C333 379 323 380 317 391 C311 402 302 403 289 408 C280 412 279 422 267 428 C261 431 264 439 259 445 C254 452 249 455 242 445";
 function routeDrawing(reverse){
  const transform=reverse?' transform="translate(0 499) scale(1 -1)"':'';
- return '<svg class="journey-route-trace" viewBox="204 54 172 391" preserveAspectRatio="none" aria-hidden="true"><g'+transform+'><path d="'+routeTrace+'" class="trace-edge"/><path d="'+routeTrace+'" class="trace-road"/><path d="'+routeTrace+'" class="trace-marks"/></g></svg>';
+ return '<svg class="journey-route-trace" viewBox="204 54 172 391" preserveAspectRatio="none" aria-hidden="true"><g'+transform+'><path d="'+routeTrace+'" class="trace-edge"/><path d="'+routeTrace+'" class="trace-road"/><path d="'+routeTrace+'" class="trace-marks"/></g><g class="trace-arrows"></g></svg>';
 }
 const place={makkah:"مكة المكرمة",madinah:"المدينة المنورة"};
 
@@ -139,14 +139,27 @@ function fitRoute(){
  const first=positions[0], height=positions.at(-1)-first;
  if(height<1||width<1)return;
  svg.style.top=first+"px"; svg.style.height=height+"px";
- pins.forEach((pin,i)=>{
-  const ratio=(positions[i]-first)/height, y=54+(rev?1-ratio:ratio)*391;
+ function pointLength(ratio){
+  if(ratio<=0||ratio>=1)return ((ratio<=0)!==rev)?0:length;
+  const y=54+(rev?1-ratio:ratio)*391;
   let low=0,high=length;
-  if(i===0||i===pins.length-1){low=high=((i===0)!==rev)?0:length;}
-  else for(let n=0;n<18;n++){const mid=(low+high)/2;if(path.getPointAtLength(mid).y<y)low=mid;else high=mid;}
-  const x=path.getPointAtLength((low+high)/2).x;
+  for(let n=0;n<18;n++){const mid=(low+high)/2;if(path.getPointAtLength(mid).y<y)low=mid;else high=mid;}
+  return (low+high)/2;
+ }
+ pins.forEach((pin,i)=>{
+  const x=path.getPointAtLength(pointLength((positions[i]-first)/height)).x;
   pin.style.setProperty("--trace-x",((x-290)/172*width).toFixed(2)+"px");
  });
+ const sx=width/172, sy=height/391, sign=rev?-1:1;
+ const arrows=positions.slice(0,-1).map((top,i)=>{
+  const gap=positions[i+1]-top;
+  if(gap<90)return "";
+  const at=pointLength((top+gap*.46-first)/height);
+  const p=path.getPointAtLength(at), next=path.getPointAtLength(Math.max(0,Math.min(length,at+sign*2)));
+  const angle=Math.atan2((next.y-p.y)*sy*sign,(next.x-p.x)*sx)*180/Math.PI;
+  return '<path class="trace-arrow" d="M 6 0 L -5 -4.5 L -3 0 L -5 4.5 Z" transform="translate('+p.x+' '+(rev?499-p.y:p.y)+') scale('+(1/sx)+' '+(1/sy)+') rotate('+angle+')"/>';
+ });
+ svg.querySelector(".trace-arrows").innerHTML=arrows.join("");
  svg.classList.add("is-fit");
 }
 

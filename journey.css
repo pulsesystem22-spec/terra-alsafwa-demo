@@ -165,3 +165,9 @@
 
 .journey-route-board .journey-complete > .journey-pin{background:#a55b4e;color:#fff}
 .journey-pin-check{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#fff5e6;color:#81392d;border:1px solid #a55b4e;font:bold 11px/1 system-ui,sans-serif;pointer-events:none}
+
+/* Travel-journal trail; the pale road stays behind the dotted directional line. */
+.journey-route-trace .trace-edge{stroke:#fff9ed;opacity:.88}
+.journey-route-trace .trace-road{stroke:#ddcfab;opacity:.75}
+.journey-route-trace .trace-marks{stroke:#555137;stroke-width:1.9px;stroke-dasharray:1 5}
+.journey-route-trace .trace-arrow{fill:#555137;stroke:#fff9ed;stroke-width:1.35px;stroke-linejoin:round}
