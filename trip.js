@@ -26,8 +26,10 @@ function features(d){
  const items=textValue(d.includes).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
  return items.length?'<aside class="journey-card journey-side-note"><h3>مزايا البرنامج</h3><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></aside>':'';
 }
-function planeArt(){
- return '<figure class="journey-plane-art"><img src="flight-plane.svg" alt="رسم طائرة ركاب" width="480" height="320" decoding="async"></figure>';
+function planeArt(landing){
+ const file=landing?"flight-landing.svg":"flight-takeoff.svg";
+ const alt=landing?"رسمة طائرة تستعد للهبوط":"رسمة طائرة تقلع";
+ return '<figure class="journey-plane-art"><img src="'+file+'" alt="'+alt+'" width="480" height="320" decoding="async"></figure>';
 }
 function flightFacts(d){
  return fact("الخطوط الجوية",textValue(d.airline))+fact("رقم الرحلة",textValue(d.flight_number))
@@ -86,16 +88,16 @@ function leg(t,d){
  const end='<article class="journey-card journey-end"><span class="journey-kicker">نهاية الرحلة</span><h2>العودة</h2><dl>'+dates(d.hijri_back,t.return)+'</dl></article>';
  const stay=textValue(d.hotel_note)?'<aside class="journey-card journey-side-note"><h3>ملاحظات السكن</h3><p>'+esc(d.hotel_note)+'</p></aside>':'';
  const items=ordered?[
-   ["departed","مرحلة الطيران",starts,planeArt()],
+   ["departed","مرحلة الطيران",starts,planeArt(true)],
    ["first","الوصول إلى "+place[from],cityCard(from,d,"الفندق الأول"),hotelStagePhoto(t,d,from)+stay],
    ["transfer","في الطريق إلى "+place[to],transit,features(d)],
    ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),hotelStagePhoto(t,d,to)],
-   ["returned","تمت العودة",end,landscape("route",true)]
+   ["returned","تمت العودة",end,planeArt(false)]
  ]:[
-   ["departed","مرحلة الطيران",starts,planeArt()],
+   ["departed","مرحلة الطيران",starts,planeArt(true)],
    ["","محطات الإقامة",lodging(t,d),features(d)],
    ["transfer","طريق مكة والمدينة",transit,""],
-   ["returned","تمت العودة",end,landscape("route",true)]
+   ["returned","تمت العودة",end,planeArt(false)]
  ];
  const current=ordered?items.findIndex(([code])=>code===d.progress_stage):-1;
  const date=typeof d.progress_at==="string"?new Date(d.progress_at):null;
