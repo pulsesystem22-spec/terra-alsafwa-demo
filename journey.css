@@ -86,3 +86,20 @@
 .journey-price-table tbody tr:nth-child(even){background:#f7f1e4}
 .journey-price-table tbody tr:last-child>*{border-bottom:0}
 .journey-price-note{margin:0;padding:.6rem clamp(.7rem,3vw,1.1rem);border-top:1px solid #e3d7bc;background:#f9f1db;color:#5b4c31;font-size:.86rem;overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext}
+
+/* Compact departure details and a slightly smaller, uncropped poster. */
+.journey-route-board .journey-start{padding-block:.15rem .3rem}
+.journey-start .journey-kicker{font-size:.72rem;line-height:1.3}
+.journey-route-board .journey-start h2{margin:.12rem 0 .42rem;line-height:1.2}
+.journey-route-board .journey-start dl{gap:0}
+.journey-route-board .journey-start .journey-fact{display:block;padding:.25rem 0;line-height:1.43;border-bottom-color:#d8c8a9}
+.journey-start .journey-fact dt,.journey-start .journey-fact dd{display:inline;font-family:inherit}
+.journey-start .journey-fact dt{font-size:.77rem;font-weight:600;color:#586244}
+.journey-start .journey-fact dt::after{content:": ";margin-inline-end:.15em}
+.journey-route-board .journey-start .journey-fact dd{font-size:.86rem;font-weight:750;color:#343e2a;unicode-bidi:isolate;overflow-wrap:anywhere}
+.journey-route-board .journey-step:first-child .journey-poster{width:fit-content;max-width:86%;margin-inline:auto}
+.journey-route-board .journey-step:first-child .journey-poster img{max-height:340px;height:auto;object-fit:contain}
+@media(max-width:620px){
+ .journey-route-board .journey-start .journey-fact{padding:.21rem 0}
+ .journey-route-board .journey-step:first-child .journey-poster img{max-height:218px}
+}
