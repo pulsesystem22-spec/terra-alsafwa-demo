@@ -127,3 +127,10 @@
 .journey-hajj-summary>.journey-card{border:1px solid #e0d4b8;background:#fffaf0;border-radius:12px;padding:.75rem}
 .journey-hajj-time{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:.75rem}
 @media(max-width:620px){.journey-hajj-summary{grid-template-columns:1fr}.journey-hajj-summary>.journey-poster{max-width:75%;margin-inline:auto}.journey-direction{font-size:.75rem}}
+
+.journey-plane-art{width:min(94%,275px);margin:0 auto;border:4px solid #fffaef;border-radius:14px;overflow:hidden;background:#ebe7cc;box-shadow:0 4px 12px #51442c31;transform:rotate(-1.4deg)}
+.journey-plane-art img{display:block;width:100%;height:auto}
+.journey-trip-ad{width:min(100%,430px);margin:1rem auto .4rem;border:1px solid #dfcfad;background:#fff8e8;border-radius:10px;padding:.48rem .7rem;color:#465037}
+.journey-trip-ad summary{cursor:pointer;font-weight:800}
+.journey-trip-ad .journey-poster{transform:none;margin:.55rem auto 0;max-width:100%}
+@media(max-width:620px){.journey-plane-art{width:93%;border-width:3px}}

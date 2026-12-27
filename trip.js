@@ -26,6 +26,13 @@ function features(d){
  const items=textValue(d.includes).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
  return items.length?'<aside class="journey-card journey-side-note"><h3>مزايا البرنامج</h3><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></aside>':'';
 }
+function planeArt(){
+ return '<figure class="journey-plane-art"><img src="flight-plane.svg" alt="رسم طائرة ركاب" width="480" height="320" decoding="async"></figure>';
+}
+function flightFacts(d){
+ return fact("الخطوط الجوية",textValue(d.airline))+fact("رقم الرحلة",textValue(d.flight_number))
+   +fact("الإقلاع",/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(textValue(d.flight_time))?textValue(d.flight_time)+" بتوقيت مطار الإقلاع":"");
+}
 function poster(t){
  return t.has_photo===true?'<figure class="journey-poster"><img src="'+api+'?published_photo='+encodeURIComponent(t.id)+'" alt="صورة إعلان الرحلة" decoding="async" referrerpolicy="no-referrer"></figure>':'';
 }
@@ -66,24 +73,24 @@ function dates(hijri,greg){
  return fact("بالهجري",textValue(hijri))+fact("بالميلادي",textValue(greg));
 }
 function hajjOverview(t,d){
- const times='<article class="journey-card journey-hajj-dates"><h2>مواعيد الحج</h2><div class="journey-hajj-time"><section><h3>السفر</h3><dl>'+dates(d.hijri_out,t.departure)+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+fact("خطوط الطيران",textValue(d.airline))+'</dl></section><section><h3>العودة</h3><dl>'+dates(d.hijri_back,t.return)+'</dl></section></div></article>';
+ const times='<article class="journey-card journey-hajj-dates"><h2>مواعيد الحج</h2><div class="journey-hajj-time"><section><h3>السفر</h3><dl>'+dates(d.hijri_out,t.departure)+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+flightFacts(d)+'</dl></section><section><h3>العودة</h3><dl>'+dates(d.hijri_back,t.return)+'</dl></section></div></article>';
  return hero(t)+cash(d)+'<section class="journey-hajj-summary" aria-label="بيانات الحج">'+times+poster(t)+lodging(t,d)+features(d)+'</section>';
 }
 function leg(t,d){
  if(t.kind==="hajj")return hajjOverview(t,d);
  const from=d.start_city,ordered=Object.hasOwn(place,from),to=from==="makkah"?"madinah":"makkah";
- const starts='<article class="journey-card journey-start"><span class="journey-kicker">المحطة الأولى على الطريق</span><h2>بداية الرحلة</h2><dl>'+dates(d.hijri_out,t.departure)+fact("مدينة البداية",ordered?place[from]:"لسه مش محددة")+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+fact("خطوط الطيران",textValue(d.airline))+'</dl></article>';
+ const starts='<article class="journey-card journey-start"><span class="journey-kicker">المحطة الأولى</span><h2>مرحلة الطيران</h2><dl>'+flightFacts(d)+dates(d.hijri_out,t.departure)+fact("مدينة البداية",ordered?place[from]:"")+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+'</dl></article>';
  const transit='<article class="journey-card"><span class="journey-kicker">بين المدينتين</span><h2>طريق مكة والمدينة</h2>'+(ordered?direction(from,to):'')+'</article>';
  const end='<article class="journey-card journey-end"><span class="journey-kicker">نهاية الرحلة</span><h2>العودة</h2><dl>'+dates(d.hijri_back,t.return)+'</dl></article>';
  const stay=textValue(d.hotel_note)?'<aside class="journey-card journey-side-note"><h3>ملاحظات السكن</h3><p>'+esc(d.hotel_note)+'</p></aside>':'';
  const items=ordered?[
-   ["departed","بداية السفر",starts,poster(t)],
+   ["departed","مرحلة الطيران",starts,planeArt()],
    ["first","الوصول إلى "+place[from],cityCard(from,d,"محطة الإقامة الأولى"),(hotelPhoto(t,d,from)||cityArt(from))+stay],
    ["transfer","في الطريق إلى "+place[to],transit,features(d)],
    ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),hotelPhoto(t,d,to)||cityArt(to)],
    ["returned","تمت العودة",end,landscape("route",true)]
  ]:[
-   ["departed","بداية السفر",starts,poster(t)],
+   ["departed","مرحلة الطيران",starts,planeArt()],
    ["","محطات الإقامة",lodging(t,d),features(d)],
    ["transfer","طريق مكة والمدينة",transit,""],
    ["returned","تمت العودة",end,landscape("route",true)]
@@ -97,7 +104,7 @@ function leg(t,d){
    const tag=fmt.format(i+1); const flag=first?"البداية":last?"النهاية":"";
    return '<li class="journey-step journey-'+status+'"'+(status==="current"?' aria-current="step"':'')+'>'+'<div class="journey-pin" aria-label="'+esc(title)+'">'+tag+(flag?'<span class="journey-flag">'+flag+'</span>':'')+'</div><div class="journey-main">'+main+'</div>'+(side?'<div class="journey-extra">'+side+'</div>':'')+'</li>';
  }).join("");
- return hero(t)+cash(d)+'<div class="journey-status" role="status"><strong>'+esc(state)+'</strong>'+updated+'</div><div class="journey-route-board" data-reverse="'+(from==='makkah'?'yes':'no')+'">'+routeDrawing(from==='makkah')+'<ol class="journey-steps" aria-label="مسار الرحلة من البداية للنهاية">'+rows+'</ol></div>';
+ return hero(t)+cash(d)+'<div class="journey-status" role="status"><strong>'+esc(state)+'</strong>'+updated+'</div><div class="journey-route-board" data-reverse="'+(from==='makkah'?'yes':'no')+'">'+routeDrawing(from==='makkah')+'<ol class="journey-steps" aria-label="مسار الرحلة من البداية للنهاية">'+rows+'</ol></div>'+(t.has_photo===true?'<details class="journey-trip-ad"><summary>إعلان الرحلة</summary>'+poster(t)+'</details>':'');
 }
 
 let resizeRoute=null;
