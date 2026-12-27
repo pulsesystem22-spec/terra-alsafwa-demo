@@ -146,3 +146,13 @@
 /* In RTL column one is on the right; move only the transfer details. */
 .journey-route-board .journey-step.journey-transfer > .journey-main{grid-column:3}
 .journey-route-board .journey-step.journey-transfer > .journey-extra{grid-column:1}
+
+/* User-supplied decorative pattern, limited to the Umrah route. */
+.journey-route-board{
+  background-image:linear-gradient(#fffaf21f,#fffaf21f),url("journey-pattern.jpg");
+  background-repeat:no-repeat,repeat-y;
+  background-position:center,center top;
+  background-size:100% 100%,100% auto;
+  background-color:#f8f1e3;
+  border-radius:14px;
+}
