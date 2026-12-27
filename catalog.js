@@ -13,7 +13,6 @@ const cover=t=>{
  return '<div class="trip-cover '+(medina?'cover-madinah':'cover-makkah')+'" aria-hidden="true"><svg viewBox="0 0 240 128" preserveAspectRatio="xMidYMid slice"><circle cx="173" cy="36" r="23" fill="#f6d383"/><path d="M0 100l42-34 28 24 40-17 34 19 46-31 50 35v32H0z" fill="#38564a" opacity=".42"/><path d="M0 112l47-18 40 12 40-17 37 17 37-8 39 18v12H0z" fill="#213b34" opacity=".35"/>'+shape+'</svg></div>';
 };
 
-const fields={days:"المدة بالأيام",hijri_out:"السفر بالهجري",hijri_back:"العودة بالهجري",makkah:"فندق مكة",madinah:"فندق المدينة",hotel_note:"ملاحظات السكن",double:"الغرفة الثنائية",triple:"الغرفة الثلاثية",quad:"الغرفة الرباعية",quint:"الغرفة الخماسية",price_note:"ملاحظات الأسعار",airline:"الطيران",includes:"مزايا البرنامج"};
 const priceKeys=["double","triple","quad","quint"];
 const price=x=>typeof x==="string"&&/^\d+(?:\.\d{1,2})?$/.test(x)?fmt.format(Number(x))+" ج.م.":"";
 const imgUrl=t=>api+"?published_photo="+encodeURIComponent(t.id);
@@ -30,17 +29,8 @@ function render(){
   const d=t.details;const amounts=priceKeys.map(k=>d[k]).filter(x=>price(x)).map(Number);
   const fare=amounts.length?"من "+fmt.format(Math.min(...amounts))+" ج.م.":"";
   const date=d.hijri_out||t.departure||"";
-  return '<article class="card trip-card">'+tripArt(t)+'<div class="trip-card-info"><span class="pill">'+labels[t.kind]+(d.days?' · '+esc(d.days)+' يوم':'')+'</span><h3>'+esc(t.title)+'</h3>'+(date?'<p class="muted">السفر: <bdi>'+esc(date)+'</bdi></p>':'')+'<div class="trip-card-end"><strong class="price">'+esc(fare)+'</strong><button type="button" data-trip-details="'+t.id+'" aria-label="تفاصيل '+esc(t.title)+'" title="تفاصيل الرحلة">↙</button></div></div></article>';
+  return '<article class="card trip-card"><a class="trip-card-link" href="./trip.html?id='+encodeURIComponent(t.id)+'">'+tripArt(t)+'<div class="trip-card-info"><span class="pill">'+labels[t.kind]+(d.days?' · '+esc(d.days)+' يوم':'')+'</span><h3>'+esc(t.title)+'</h3>'+(date?'<p class="muted">السفر: <bdi>'+esc(date)+'</bdi></p>':'')+'<div class="trip-card-end"><strong class="price">'+esc(fare)+'</strong><span class="trip-detail-arrow" aria-hidden="true">↙</span></div></div></a></article>';
  }).join("");
-}
-function openTrip(t){
- const d=t.details;
- const rows=Object.entries(fields).filter(([k])=>typeof d[k]==="string"&&d[k]!=="").map(([k,label])=>'<dt>'+label+'</dt><dd>'+esc(priceKeys.includes(k)?price(d[k]):d[k])+'</dd>');
- if(t.departure) rows.unshift('<dt>السفر بالميلادي</dt><dd><bdi>'+esc(t.departure)+'</bdi></dd>');
- if(t.return) rows.unshift('<dt>العودة بالميلادي</dt><dd><bdi>'+esc(t.return)+'</bdi></dd>');
- $("modalBody").innerHTML='<h2 id="public-trip-title">'+esc(t.title)+'</h2><span class="label">'+labels[t.kind]+'</span>'+(t.has_photo?'<img class="published-trip-photo" src="'+imgUrl(t)+'" alt="صورة الرحلة" referrerpolicy="no-referrer">':'')+'<dl class="published-trip-details">'+rows.join("")+'</dl>';
- $("modal").setAttribute("aria-labelledby","public-trip-title");
- $("modal").showModal();
 }
 async function load(){
  state="loading";render();
@@ -58,12 +48,10 @@ async function load(){
 }
 $("visitor").onclick=()=>{$("trips").scrollIntoView();load();};
 $("office").onclick=()=>window.location.assign(api);
-$("closeModal").onclick=()=>$("modal").close();
 document.addEventListener("click",e=>{
  const el=e.target.closest("button");if(!el)return;
  if(el.dataset.filter&&Object.hasOwn(labels,el.dataset.filter)){filter=el.dataset.filter;render();}
  if(el.hasAttribute("data-retry")) load();
- if(el.dataset.tripDetails){const t=trips.find(t=>t.id===Number(el.dataset.tripDetails));if(t)openTrip(t);}
 });
 window.addEventListener("pageshow",e=>{if(e.persisted)load();});
 load();
