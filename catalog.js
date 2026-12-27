@@ -1,3 +1,4 @@
+import {hajjDemo} from "./hajj-demo.js?v=1";
 
 const $=id=>document.getElementById(id);
 const api="https://swaterplant.pulseclinic.site/tera/public/";
@@ -20,17 +21,20 @@ const tripArt=t=>t.has_photo?'<div class="trip-cover"><img src="'+imgUrl(t)+'" a
 function render(){
  $("filter").innerHTML=Object.entries(labels).map(([id,label])=>'<button type="button" data-filter="'+id+'" class="'+(filter===id?'active':'')+'" aria-pressed="'+(filter===id)+'">'+label+'</button>').join("");
  const visible=trips.filter(x=>filter==='all'||x.kind===filter);
- if(state!=="loaded"||!visible.length){
+ const showDemo=filter!=="umrah";
+ if(!showDemo&&(state!=="loaded"||!visible.length)){
   const text=state==="loading"?"جاري تحميل الرحلات…":state==="error"?"تعذّر تحميل الرحلات دلوقتي.":filter==="all"?"مفيش رحلات معلنة حاليًا.":"مفيش رحلات معلنة في الاختيار ده حاليًا.";
   $("cards").innerHTML='<div class="trip-list-empty" role="status">'+text+(state==="error"?' <button type="button" data-retry>جرّب تاني</button>':'')+'</div>';
   return;
  }
- $("cards").innerHTML=visible.map(t=>{
+ const demoCard=showDemo?'<article class="card trip-card" data-hajj-demo><a class="trip-card-link" href="./trip.html?id=hajj-demo">'+cover(hajjDemo)+'<div class="trip-card-info"><span class="pill">حج · نموذج توضيحي</span><h3>'+esc(hajjDemo.title)+'</h3><p class="muted">حج التمتّع: مكة، منى، عرفات ومزدلفة. مش رحلة متاحة للحجز.</p><div class="trip-card-end"><strong class="price">شوف المسار</strong><span class="trip-detail-arrow" aria-hidden="true">↙</span></div></div></a></article>':'';
+ const notice=showDemo&&state==="error"?'<div class="trip-list-empty" role="status">تعذّر تحميل بقية الرحلات. <button type="button" data-retry>جرّب تاني</button></div>':'';
+ $("cards").innerHTML=demoCard+visible.map(t=>{
   const d=t.details;const amounts=priceKeys.map(k=>d[k]).filter(x=>price(x)).map(Number);
   const fare=amounts.length?"من "+fmt.format(Math.min(...amounts))+" ج.م.":"";
   const date=d.hijri_out||t.departure||"";
   return '<article class="card trip-card"><a class="trip-card-link" href="./trip.html?id='+encodeURIComponent(t.id)+'">'+tripArt(t)+'<div class="trip-card-info"><span class="pill">'+labels[t.kind]+(d.days?' · '+esc(d.days)+' يوم':'')+'</span><h3>'+esc(t.title)+'</h3>'+(date?'<p class="muted">السفر: <bdi>'+esc(date)+'</bdi></p>':'')+'<div class="trip-card-end"><strong class="price">'+esc(fare)+'</strong><span class="trip-detail-arrow" aria-hidden="true">↙</span></div></div></a></article>';
- }).join("");
+ }).join("")+notice;
 }
 async function load(){
  state="loading";render();

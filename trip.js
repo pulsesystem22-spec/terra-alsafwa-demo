@@ -1,6 +1,8 @@
+import {hajjDemo,hajjStops,hajjSources} from "./hajj-demo.js?v=1";
 
 const api="https://swaterplant.pulseclinic.site/tera/public/";
 const rawId=new URLSearchParams(location.search).get("id");
+const isHajjDemo=rawId===hajjDemo.id;
 const validId=/^[1-9]\d{0,15}$/.test(rawId??"")&&Number.isSafeInteger(Number(rawId));
 const content=document.getElementById("trip-content");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -58,7 +60,7 @@ function landscape(city="route",small=false){
  return '<svg class="'+(small?'journey-sketch':'journey-landscape')+'" viewBox="0 0 256 160" fill="none" aria-hidden="true"><g stroke="#706f50" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><g opacity="'+(makkah||medina?'.35':'.7')+'">'+peaks+'</g>'+masjid+'</g></svg>';
 }
 function hero(t){
- return '<div class="journey-cover">'+landscape("route",true)+'<div class="journey-cover-copy"><p class="journey-eyebrow"><span></span> تيرا الصفوة <span></span></p><h1 id="trip-title">'+esc(t.title)+'</h1><p class="journey-cover-sub">'+(t.kind==="hajj"?"رحلة حج":"رحلة عمرة")+' <span>✦</span> مكة المكرمة والمدينة المنورة</p><span class="journey-ribbon">محطات الرحلة من السفر للعودة</span></div></div>';
+ return '<div class="journey-cover">'+landscape("route",true)+'<div class="journey-cover-copy"><p class="journey-eyebrow"><span></span> تيرا الصفوة <span></span></p><h1 id="trip-title">'+esc(t.title)+'</h1><p class="journey-cover-sub">'+(t===hajjDemo?'حج التمتّع <span>✦</span> مكة والمشاعر المقدّسة':(t.kind==="hajj"?"رحلة حج":"رحلة عمرة")+' <span>✦</span> مكة المكرمة والمدينة المنورة')+'</p><span class="journey-ribbon">'+(t===hajjDemo?'من الميقات إلى طواف الوداع':'محطات الرحلة من السفر للعودة')+'</span></div></div>';
 }
 function hotelPhoto(t,d,city){
  if(!Array.isArray(t.hotel_photos)||!t.hotel_photos.includes(city))return '';
@@ -98,7 +100,23 @@ function hajjOverview(t,d){
  const times='<article class="journey-card journey-hajj-dates"><h2>مواعيد الحج</h2><div class="journey-hajj-time"><section><h3>السفر</h3><dl>'+dates(d.hijri_out,t.departure)+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+flightFacts(d)+'</dl></section><section><h3>العودة</h3><dl>'+dates(d.hijri_back,t.return)+flightFacts(d,true)+'</dl></section></div></article>';
  return hero(t)+cash(d)+'<section class="journey-hajj-summary" aria-label="بيانات الحج">'+times+poster(t)+lodging(t,d)+features(d)+'</section>';
 }
+function hajjStageArt(key){
+ if(key==="kaaba")return '<img class="hajj-stop-kaaba" src="kaaba-diorama.webp" alt="" width="340" height="311" loading="lazy" decoding="async">';
+ const art={
+  tents:'<path d="M16 72 41 31l26 41zM51 72l31-51 34 51zM101 72l22-36 24 36z" fill="#eee0b9"/><path d="M40 72V49l15 23m29 0V42l18 30m22 0V52l12 20" fill="#87936d"/>',
+  mount:'<path d="m13 73 35-30 13 9 26-28 20 11 46 38z" fill="#d4ad74"/><path d="m87 24-6 26 26-15m-59 8 6 21 7-12M87 24v-9h5v12M43 74l16-12m44 6 18-5" fill="none"/>',
+  night:'<path d="M111 22a21 21 0 1 0 19 29 23 23 0 0 1-19-29Z" fill="#dbba6f"/><path d="m16 75 36-28 32 25 18-11 46 14z" fill="#7e8864"/><path d="M66 19v9m-4-4h8m-39 7v7m-3-3h6m109-11v8m-4-4h8"/>',
+  jamarat:'<path d="M14 69h133M26 69v12m52-12v12m55-12v12M23 56h120l-6 13H29z" fill="#dcc69a"/><path d="M45 56V40h9v16m23 0V33h10v23m25 0V26h10v30" fill="#ac735b"/><path d="M28 62h109" stroke-dasharray="3 5"/>'
+ }[key];
+ return '<svg class="hajj-stop-sketch" viewBox="0 0 160 95" aria-hidden="true"><ellipse cx="80" cy="80" rx="72" ry="6" fill="#c9b991" opacity=".34"/><g stroke="#6a6b48" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">'+art+'</g></svg>';
+}
+function hajjRoute(){
+ const rows=hajjStops.map((s,i)=>'<li class="journey-step hajj-stop"><span class="journey-pin">'+fmt.format(i+1)+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2><p>'+esc(s.text)+'</p></article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
+ const refs=hajjSources.map(([label,url])=>'<a href="'+esc(url)+'">'+esc(label)+'</a>').join(' <span aria-hidden="true">·</span> ');
+ return hero(hajjDemo)+'<aside class="hajj-route-note"><strong>مسار توضيحي ثابت لحج التمتّع</strong><p>ده ترتيب للمناسك، مش برنامج حجز أو تتبّع مباشر. ترتيب بعض أعمال يوم النحر ومواعيد التنقل بتختلف حسب تنظيم الحملة. الرسم توضيحي، مش خريطة ملاحة.</p></aside><div class="journey-route-board hajj-route" data-reverse="no">'+routeDrawing(false)+'<ol class="journey-steps" aria-label="محطات حج التمتّع">'+rows+'</ol></div><aside class="hajj-route-note"><strong>المراجع الرسمية</strong><p>'+refs+'</p></aside>';
+}
 function leg(t,d){
+ if(t===hajjDemo)return hajjRoute();
  if(t.kind==="hajj")return hajjOverview(t,d);
  const from=d.start_city,ordered=Object.hasOwn(place,from),to=from==="makkah"?"madinah":"makkah";
  const starts='<article class="journey-card journey-start"><span class="journey-kicker">المحطة الأولى</span><h2>مرحلة الطيران</h2><dl>'+flightFacts(d)+dates(d.hijri_out,t.departure)+fact("مدينة البداية",ordered?place[from]:"")+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+'</dl></article>';
@@ -176,6 +194,7 @@ function render(t){
  if(board&&typeof ResizeObserver==='function'){resizeRoute=new ResizeObserver(fitRoute);resizeRoute.observe(board);content.querySelectorAll('.journey-step').forEach(row=>resizeRoute.observe(row));}
 }
 async function load(){
+ if(isHajjDemo){render(hajjDemo);return;}
  if(!validId){content.innerHTML='<p class="trip-list-empty" role="status">رابط الرحلة مش صحيح.</p>';return;}
  content.innerHTML='<p class="trip-list-empty" role="status">جاري تحميل تفاصيل الرحلة…</p>';
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);

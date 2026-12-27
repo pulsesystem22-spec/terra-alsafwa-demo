@@ -171,3 +171,14 @@
 .journey-route-trace .trace-road{stroke:#ddcfab;opacity:.75}
 .journey-route-trace .trace-marks{stroke:#555137;stroke-width:1.9px;stroke-dasharray:1 5}
 .journey-route-trace .trace-arrow{fill:#555137;stroke:#fff9ed;stroke-width:1.35px;stroke-linejoin:round}
+
+.hajj-route-note{max-width:760px;margin:.9rem auto;padding:.78rem 1rem;background:#fffaf0;border:1px solid #ddceab;border-radius:14px;color:#3f4a33}
+.hajj-route-note p{margin:.28rem 0 0;line-height:1.65;font-size:.91rem}
+.hajj-route-note a{color:#385337;text-decoration:underline;text-underline-offset:3px}
+.hajj-route .hajj-stop .journey-pin{background:#566449;color:#fff9e7}
+.hajj-route .hajj-stop:nth-child(even) .journey-pin{background:#805342}
+.hajj-route .journey-main,.hajj-route .journey-extra{padding-inline:clamp(.22rem,1.4vw,.88rem)}
+.hajj-route .journey-card{font-family:"Tera Amiri","Noto Naskh Arabic",serif;background:#fff8eaf5}
+.hajj-route .journey-card p{line-height:1.55;font-size:clamp(.83rem,3.45vw,1.07rem)}
+.hajj-route .journey-extra :is(img,svg){display:block;width:min(94%,180px);height:auto;margin-inline:auto}
+@media(max-width:620px){.hajj-route .journey-card{padding:.52rem .48rem}.hajj-route .journey-kicker{font-size:.68rem}.hajj-route .journey-card h2{font-size:clamp(.91rem,4vw,1.22rem)}}
