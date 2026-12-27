@@ -25,7 +25,7 @@ function show(inside,onSubmit){
  if(form)form.onsubmit=e=>{e.preventDefault();if(onSubmit(new FormData(form),form)!==false){save();$("modal").close();render()}};
 }
 function view(isOffice){office=isOffice;render();window.scrollTo(0,0)}
-$("visitor").onclick=()=>view(false);$("office").onclick=()=>window.location.assign("demo-admin.html");$("closeModal").onclick=()=>$("modal").close();
+$("visitor").onclick=()=>view(false);$("office").onclick=()=>window.location.assign("https://swaterplant.pulseclinic.site/tera/public/");$("closeModal").onclick=()=>$("modal").close();
 function book(t){show(`<h2>طلب حجز تجريبي</h2><p>${esc(t.title)} · ${money(t.price)} للفرد</p><p class="muted">الطلب للتجربة ومش حجز فعلي.</p><form><label>اسم تجريبي<input name="alias" value="عميل تجريبي" maxlength="50" required></label><label>عدد المسافرين<input type="number" name="people" min="1" max="20" value="1" required></label><button class="primary">إرسال الطلب التجريبي</button></form>`,f=>{
  const code="TS-"+Date.now().toString(36).toUpperCase();
  data.bookings.unshift({code,alias:f.get("alias").trim()||"عميل تجريبي",trip:t.title,people:+f.get("people"),total:t.price*+f.get("people"),paid:0,status:statuses[0],docs:docs[0]});toast("تم حفظ طلب "+code+" في لوحة الشركة على نفس المتصفح.");
