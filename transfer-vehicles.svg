@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+<title>أتوبيس وقطار وسيارة</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dbe4d3"/><stop offset="1" stop-color="#f7ead0"/></linearGradient></defs>
+<rect width="480" height="320" rx="17" fill="url(#sky)"/>
+<circle cx="383" cy="69" r="37" fill="#f5daa3"/>
+<path d="M25 101h145c-13-13-25-16-43-14-11-23-45-24-59-4-14-3-31 4-43 18z" fill="#fffaf0" opacity=".73"/>
+<path d="M0 166c76-20 117-60 195-48s107 51 174 42 74-23 111-21v181H0z" fill="#bac6a9" opacity=".5"/>
+<path d="M0 217q124-22 251-10t229-12v125H0z" fill="#ceceb0"/>
+<path d="M0 279q169-16 480-12v53H0z" fill="#798368"/>
+<path d="M0 300h480" stroke="#f5e6bf" stroke-width="2" stroke-dasharray="22 15"/>
+<g stroke="#4d5b45" stroke-width="2.5" stroke-linejoin="round">
+  <path d="M115 171h316m-311 6h307" stroke="#777861" fill="none"/>
+  <path d="M124 166v-32q0-11 11-11h132v43zM270 166v-43h117q19 4 35 31l4 12z" fill="#f7ecda"/>
+  <path d="M124 153h292l7 8H124z" fill="#7f926e" stroke="none"/>
+  <path d="M384 130q13 5 25 20h-32v-20z" fill="#798d79"/>
+  <g fill="#94a48b" stroke-width="1.3"><rect x="139" y="133" width="25" height="13" rx="2"/><rect x="178" y="133" width="25" height="13" rx="2"/><rect x="217" y="133" width="25" height="13" rx="2"/><rect x="284" y="133" width="25" height="13" rx="2"/><rect x="321" y="133" width="25" height="13" rx="2"/></g>
+  <path d="M141 170h29m61 0h25m34 0h29m57 0h26" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g stroke="#4d5b45" stroke-width="2.5" stroke-linejoin="round">
+  <path d="M38 255v-54q0-13 13-13h158q22 0 35 23l8 18v26z" fill="#e8d4a9"/>
+  <path d="M38 239h214v9H38z" fill="#879573" stroke="none"/>
+  <g fill="#91a889" stroke-width="1.6"><rect x="53" y="200" width="31" height="22" rx="3"/><rect x="94" y="200" width="31" height="22" rx="3"/><rect x="135" y="200" width="31" height="22" rx="3"/><rect x="176" y="200" width="24" height="41" rx="3"/><path d="M212 200q15 2 25 22h-25z"/></g>
+  <g fill="#56634e"><circle cx="78" cy="255" r="13"/><circle cx="214" cy="255" r="13"/></g><g fill="#e8d4a9" stroke="none"><circle cx="78" cy="255" r="5"/><circle cx="214" cy="255" r="5"/></g>
+</g>
+<g stroke="#4d5b45" stroke-width="2.4" stroke-linejoin="round">
+  <path d="M269 269v-14q0-8 13-11l18-3 17-19q5-6 20-6h30q10 0 18 7l19 20h14q11 1 12 12v14z" fill="#a5ae86"/>
+  <path d="M309 241l15-16q5-4 14-4h27q8 0 14 6l13 14z" fill="#f8f0d9" stroke-width="1.5"/>
+  <path d="M351 221v20m-4 4h14" fill="none" stroke-width="1.5"/>
+  <path d="M414 251h13" stroke="#fff3c8" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#56634e"><circle cx="303" cy="269" r="12"/><circle cx="397" cy="269" r="12"/></g><g fill="#ece0bd" stroke="none"><circle cx="303" cy="269" r="4"/><circle cx="397" cy="269" r="4"/></g>
+</g>
+</svg>

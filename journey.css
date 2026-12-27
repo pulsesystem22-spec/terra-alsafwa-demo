@@ -156,3 +156,6 @@
   background-color:#f8f1e3;
   border-radius:14px;
 }
+
+.journey-transfer-art{transform:rotate(1deg);margin-block:0 .55rem}
+.journey-route-board .journey-transfer> :is(.journey-main,.journey-extra){align-self:start}

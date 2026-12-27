@@ -99,7 +99,7 @@ function leg(t,d){
  if(t.kind==="hajj")return hajjOverview(t,d);
  const from=d.start_city,ordered=Object.hasOwn(place,from),to=from==="makkah"?"madinah":"makkah";
  const starts='<article class="journey-card journey-start"><span class="journey-kicker">المحطة الأولى</span><h2>مرحلة الطيران</h2><dl>'+flightFacts(d)+dates(d.hijri_out,t.departure)+fact("مدينة البداية",ordered?place[from]:"")+fact("المدة",textValue(d.days)?textValue(d.days)+" يوم":"")+'</dl></article>';
- const transit='<article class="journey-card"><span class="journey-kicker">بين المدينتين</span><h2>طريق مكة والمدينة</h2>'+(ordered?direction(from,to):'')+'</article>';
+ const transit='<article class="journey-card"><figure class="journey-plane-art journey-transfer-art"><img src="transfer-vehicles.svg" alt="رسمة أتوبيس وقطار وسيارة" width="480" height="320" loading="lazy" decoding="async"></figure><span class="journey-kicker">بين المدينتين</span><h2>طريق مكة والمدينة</h2>'+(ordered?direction(from,to):'')+'</article>';
  const end='<article class="journey-card journey-end"><span class="journey-kicker">نهاية الرحلة</span><h2>العودة</h2><dl>'+dates(d.hijri_back,t.return)+flightFacts(d,true)+'</dl></article>';
  const stay=textValue(d.hotel_note)?'<aside class="journey-card journey-side-note"><h3>ملاحظات السكن</h3><p>'+esc(d.hotel_note)+'</p></aside>':'';
  const items=ordered?[
