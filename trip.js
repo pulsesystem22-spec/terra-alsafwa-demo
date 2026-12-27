@@ -36,7 +36,7 @@ function flightFacts(d,returning=false){
  const number=returning?d.return_flight_number:d.flight_number;
  const time=textValue(returning?d.return_flight_time:d.flight_time);
  return fact("الخطوط الجوية",textValue(airline))+fact("رقم الرحلة",textValue(number))
-   +fact("الإقلاع",/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)?time+" بتوقيت مطار الإقلاع":"");
+   +fact("الإقلاع",/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)?time+" بتوقيت المطار":"");
 }
 function transferTransport(d){
  const vehicle=textValue(d.transfer_transport);
