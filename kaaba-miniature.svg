@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="84" viewBox="0 0 100 84"><title>ماكيت توضيحي للكعبة</title>
+<path d="M7 62q0-12 43-19 43 7 43 19v6q0 10-43 15Q7 78 7 68z" fill="#ad9060" stroke="#ffefd0" stroke-width="2"/>
+<ellipse cx="50" cy="61" rx="42" ry="15" fill="#f0dfb5" stroke="#ac9265" stroke-width="1.5"/>
+<ellipse cx="50" cy="59" rx="34" ry="10" fill="none" stroke="#c5a979" stroke-width="1.5"/>
+<path d="M27 24 51 13 75 25 51 37Z" fill="#565547" stroke="#2d322a" stroke-linejoin="round"/>
+<path d="M27 24 51 36V67L27 54Z" fill="#2c3029" stroke="#2d322a" stroke-linejoin="round"/>
+<path d="M51 36 75 25V55L51 67Z" fill="#444536" stroke="#2d322a" stroke-linejoin="round"/>
+<path d="m28 31 23 12 23-11v5L51 48 28 36Z" fill="#d9ae59"/>
+<path d="m61 48 8-4v12l-8 4Z" fill="#c89a4b" stroke="#f2cf78" stroke-width="1"/>
+</svg>

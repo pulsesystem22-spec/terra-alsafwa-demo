@@ -156,3 +156,5 @@
 
 .journey-transfer-art{transform:rotate(1deg);margin-block:0 .55rem}
 .journey-route-board .journey-transfer> :is(.journey-main,.journey-extra){align-self:start}
+
+.journey-kaaba-marker{position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);width:clamp(40px,6.4vw,68px);max-width:none;height:auto;pointer-events:none;filter:drop-shadow(0 2px 1px #56442945)}

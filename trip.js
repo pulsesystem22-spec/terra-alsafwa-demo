@@ -106,9 +106,9 @@ function leg(t,d){
  const end='<article class="journey-card journey-end"><span class="journey-kicker">نهاية الرحلة</span><h2>العودة</h2><dl>'+dates(d.hijri_back,t.return)+flightFacts(d,true)+'</dl></article>';
  const items=ordered?[
    ["departed","مرحلة الطيران",starts,planeArt(true)],
-   ["first","الوصول إلى "+place[from],cityCard(from,d,"الفندق الأول"),hotelStagePhoto(t,d,from)+hotelStayNote(d,from)],
+   ["first","الوصول إلى "+place[from],cityCard(from,d,"الفندق الأول"),hotelStagePhoto(t,d,from)+hotelStayNote(d,from),from],
    ["transfer","في الطريق إلى "+place[to],transit,transferArt()],
-   ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),hotelStagePhoto(t,d,to)+hotelStayNote(d,to)],
+   ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),hotelStagePhoto(t,d,to)+hotelStayNote(d,to),to],
    ["returned","تمت العودة",end,planeArt(false)]
  ]:[
    ["departed","مرحلة الطيران",starts,planeArt(true)],
@@ -120,10 +120,10 @@ function leg(t,d){
  const date=typeof d.progress_at==="string"?new Date(d.progress_at):null;
  const updated=ordered&&date&&!Number.isNaN(date.valueOf())?'<small>آخر تحديث: '+esc(new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}).format(date))+' بتوقيت مصر</small>':'';
  const state=ordered?(current<0?"الرحلة لسه ما بدأتش":current===items.length-1?"تمت العودة":items[current][1]):"ترتيب المدينتين لسه مش محدد";
- const rows=items.map(([code,title,main,side],i)=>{
+ const rows=items.map(([code,title,main,side,city],i)=>{
    const first=i===0,last=i===items.length-1,status=current===items.length-1||i<current?"complete":i===current?"current":"next";
    const tag=fmt.format(i+1); const flag=first?"البداية":last?"النهاية":"";
-   return '<li class="journey-step journey-'+status+(code==="transfer"?" journey-transfer":"")+'"'+(status==="current"?' aria-current="step"':'')+'>'+'<div class="journey-pin" aria-label="'+esc(title)+'">'+tag+(flag?'<span class="journey-flag">'+flag+'</span>':'')+'</div><div class="journey-main">'+main+'</div>'+(side?'<div class="journey-extra">'+side+'</div>':'')+'</li>';
+   return '<li class="journey-step journey-'+status+(code==="transfer"?" journey-transfer":"")+'"'+(status==="current"?' aria-current="step"':'')+'>'+'<div class="journey-pin" aria-label="'+esc(title)+'">'+tag+(city==="makkah"?'<img class="journey-kaaba-marker" src="kaaba-miniature.svg" alt="" width="100" height="84" decoding="async">':'')+(flag?'<span class="journey-flag">'+flag+'</span>':'')+'</div><div class="journey-main">'+main+'</div>'+(side?'<div class="journey-extra">'+side+'</div>':'')+'</li>';
  }).join("");
  return hero(t)+cash(d)+'<div class="journey-status" role="status"><strong>'+esc(state)+'</strong>'+updated+'</div><div class="journey-route-board" data-reverse="'+(from==='makkah'?'yes':'no')+'">'+routeDrawing(from==='makkah')+'<ol class="journey-steps" aria-label="مسار الرحلة من البداية للنهاية">'+rows+'</ol></div>'+features(d)+(t.has_photo===true?'<details class="journey-trip-ad"><summary>إعلان الرحلة</summary>'+poster(t)+'</details>':'');
 }
