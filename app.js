@@ -1,10 +1,16 @@
 const $=id=>document.getElementById(id), key="tera-demo-v1";
-const seed={trips:[{id:1,title:"عمرة اقتصادية",type:"عمرة",days:10,price:29000,stay:"٧ ليالٍ في مكة و٣ في المدينة",open:true},{id:2,title:"عمرة مميزة",type:"عمرة",days:12,price:42500,stay:"٨ ليالٍ في مكة و٤ في المدينة",open:true},{id:3,title:"برنامج حج",type:"حج",days:18,price:195000,stay:"إقامة في مكة والمدينة ومتابعة المشاعر",open:true}],bookings:[]};
+const seed={trips:[],bookings:[]};
 let data;try{data=JSON.parse(localStorage.getItem(key))||structuredClone(seed)}catch{data=structuredClone(seed)}
 const save=()=>localStorage.setItem(key,JSON.stringify(data));
 const money=n=>new Intl.NumberFormat("ar-EG").format(n)+" ج.م.";
 const number=n=>new Intl.NumberFormat("ar-EG").format(n);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+// Ignore the original sample cards even in browsers with an older demo cache.
+const bundledDemoIds=new Set([1,2,3]);
+if (!Array.isArray(data.trips)) data.trips=[];
+data.trips=data.trips.filter(t=>!bundledDemoIds.has(Number(t.id)));
+document.querySelector('aside.notice')?.remove();
+document.querySelector('.pilgrim-note')?.remove();
 let filter="الكل",office=false,timer;
 const toast=(s)=>{$("toast").textContent=s;$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,3600)};
 const statuses=["طلب جديد","قيد المراجعة","مؤكد","ملغي"];
@@ -21,7 +27,7 @@ function render(){
  $("visitorView").hidden=office;$("officeView").hidden=!office;
  $("visitor").classList.toggle("active",!office);$("office").classList.toggle("active",office);
  $("filter").innerHTML=["الكل","عمرة","حج"].map(t=>`<button type="button" data-filter="${t}" class="${filter===t?"active":""}" aria-pressed="${filter===t}">${t}</button>`).join("");
- $("cards").innerHTML=data.trips.filter(t=>t.open&&(filter==="الكل"||t.type===filter)).map(t=>`<article class="card trip-card">${cover(t)}<div class="trip-card-info"><span class="pill">${esc(t.type)} · ${number(t.days)} يومًا</span><h3>${esc(t.title)}</h3><p class="muted">${esc(t.stay)}</p><div class="trip-card-end"><strong class="price">${money(t.price)}</strong><button type="button" data-request="${Number(t.id)}" aria-label="جرّب حجز ${esc(t.title)}" title="جرّب طلب حجز">↙</button></div></div></article>`).join("")||"<p>مفيش برامج متاحة في التصنيف ده.</p>";
+ $("cards").innerHTML=data.trips.filter(t=>t.open&&(filter==="الكل"||t.type===filter)).map(t=>`<article class="card trip-card">${cover(t)}<div class="trip-card-info"><span class="pill">${esc(t.type)} · ${number(t.days)} يومًا</span><h3>${esc(t.title)}</h3><p class="muted">${esc(t.stay)}</p><div class="trip-card-end"><strong class="price">${money(t.price)}</strong><button type="button" data-request="${Number(t.id)}" aria-label="جرّب حجز ${esc(t.title)}" title="جرّب طلب حجز">↙</button></div></div></article>`).join("")||(filter==="الكل"?'<p class="trip-list-empty">مفيش رحلات معلنة حاليًا.</p>':'<p class="trip-list-empty">مفيش رحلات معلنة في الاختيار ده حاليًا.</p>');
  $("stats").innerHTML=[["طلبات الحجز",number(data.bookings.length)],["حجوزات مؤكدة",number(data.bookings.filter(x=>x.status==="مؤكد").length)],["مدفوعات مسجلة",money(data.bookings.reduce((a,b)=>a+b.paid,0))]].map(([l,v])=>`<div class="stat">${l}<strong>${v}</strong></div>`).join("");
  $("staffEmpty").hidden=data.bookings.length>0;
  $("bookings").innerHTML=data.bookings.map(b=>`<div class="row"><div class="details"><strong>${esc(b.alias)} · ${esc(b.trip)}</strong><p class="muted">${esc(b.code)} · ${number(b.people)} مسافر · ${b.status}</p><p>المتبقي: ${money(b.total-b.paid)} · المستندات: ${b.docs}</p></div><button type="button" data-booking="${b.code}">تحديث الطلب</button></div>`).join("");
