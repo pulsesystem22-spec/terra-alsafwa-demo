@@ -62,16 +62,24 @@ function hotelPhoto(t,d,city){
 function hotelStagePhoto(t,d,city){
  return hotelPhoto(t,d,city)||'<figure class="journey-plane-art journey-hotel-art"><img src="hotel-illustration.svg" alt="" width="480" height="320" loading="lazy" decoding="async"><figcaption>رسم توضيحي للفندق</figcaption></figure>';
 }
+function stayFact(value){
+ const raw=textValue(value);
+ if(!/^[1-9][0-9]{0,2}$/.test(raw))return "";
+ const n=Number(raw);
+ const label=n===1?"ليلة واحدة":n===2?"ليلتين":fmt.format(n)+(n<=10?" ليالي":" ليلة");
+ return fact("مدة الإقامة",label);
+}
 function lodging(t,d){
  const photos=["makkah","madinah"].map(city=>hotelPhoto(t,d,city)).filter(Boolean).join("");
- return '<article class="journey-card journey-lodging"><h2>الإقامة في مكة والمدينة</h2><dl>'+fact(place.makkah,textValue(d.makkah))+fact(place.madinah,textValue(d.madinah))+fact("ملاحظات السكن",textValue(d.hotel_note))+'</dl>'+(photos?'<div class="journey-hotel-gallery">'+photos+'</div>':'')+'</article>';
+ return '<article class="journey-card journey-lodging"><h2>الإقامة في مكة والمدينة</h2><dl>'+fact(place.makkah,textValue(d.makkah))+stayFact(d.makkah_nights)+fact(place.madinah,textValue(d.madinah))+stayFact(d.madinah_nights)+fact("ملاحظات السكن",textValue(d.hotel_note))+'</dl>'+(photos?'<div class="journey-hotel-gallery">'+photos+'</div>':'')+'</article>';
 }
 function direction(from,to){
  const short={makkah:"مكة",madinah:"المدينة"};
  return '<div class="journey-direction" aria-label="من '+place[from]+' إلى '+place[to]+'" dir="rtl"><span>'+short[from]+'</span><span aria-hidden="true">←</span><span>'+short[to]+'</span></div>';
 }
 function cityCard(city,d,stageLabel){
- return '<article class="journey-card journey-city journey-'+city+'"><span class="journey-kicker">'+stageLabel+'</span><h2>'+place[city]+'</h2>'+(textValue(d[city])?'<dl>'+fact("الفندق",textValue(d[city]))+'</dl>':'')+'</article>';
+ const hotel=fact("الفندق",textValue(d[city]))+stayFact(d[city+"_nights"]);
+ return '<article class="journey-card journey-city journey-'+city+'"><span class="journey-kicker">'+stageLabel+'</span><h2>'+place[city]+'</h2>'+(hotel?'<dl>'+hotel+'</dl>':'')+'</article>';
 }
 function dates(hijri,greg){
  return fact("بالهجري",textValue(hijri))+fact("بالميلادي",textValue(greg));
