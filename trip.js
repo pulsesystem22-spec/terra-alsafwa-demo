@@ -13,8 +13,14 @@ function fact(label,value){
  return value?'<div class="journey-fact"><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>':'';
 }
 function cash(d){
- const lines=Object.entries(roomNames).map(([k,l])=>fact(l,fare(d[k]))).filter(Boolean);
- return lines.length||textValue(d.price_note)?'<aside class="journey-card journey-side-note"><h3>أسعار الغرف</h3><dl>'+lines.join("")+'</dl>'+(textValue(d.price_note)?'<p>'+esc(d.price_note)+'</p>':'')+'</aside>':'';
+ const rows=Object.entries(roomNames).flatMap(([k,label])=>{
+  const amount=fare(d[k]);
+  return amount?['<tr><th scope="row">'+esc(label)+'</th><td><bdi>'+esc(amount)+'</bdi></td></tr>']:[];
+ });
+ const note=textValue(d.price_note);
+ if(!rows.length&&!note)return '';
+ const table=rows.length?'<table class="journey-price-table" aria-labelledby="journey-price-title"><thead><tr><th scope="col">نوع الغرفة</th><th scope="col">السعر</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>':'';
+ return '<section class="journey-prices" aria-labelledby="journey-price-title"><div class="journey-price-heading"><span aria-hidden="true">✦</span><h2 id="journey-price-title">أسعار الغرف</h2></div>'+table+(note?'<p class="journey-price-note">'+esc(note)+'</p>':'')+'</section>';
 }
 function features(d){
  const items=textValue(d.includes).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
@@ -56,12 +62,12 @@ function leg(t,d){
    ["departed","بداية السفر",starts,poster(t)],
    ["first","الوصول إلى "+place[from],cityCard(from,d,"محطة الإقامة الأولى"),cityArt(from)+stay],
    ["transfer","في الطريق إلى "+place[to],transit,features(d)],
-   ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),cityArt(to)+cash(d)],
+   ["second","الوصول إلى "+place[to],cityCard(to,d,"محطة الإقامة التانية"),cityArt(to)],
    ["returned","تمت العودة",end,landscape("route",true)]
  ]:[
    ["departed","بداية السفر",starts,poster(t)],
    ["","محطات الإقامة",'<article class="journey-card"><span class="journey-kicker">من غير ترتيب محدد</span><h2>الإقامة في مكة والمدينة</h2><dl>'+fact(place.makkah,textValue(d.makkah))+fact(place.madinah,textValue(d.madinah))+fact("ملاحظات السكن",textValue(d.hotel_note))+'</dl></article>',features(d)],
-   ["transfer","طريق مكة والمدينة",transit,cash(d)],
+   ["transfer","طريق مكة والمدينة",transit,""],
    ["returned","تمت العودة",end,landscape("route",true)]
  ];
  const current=ordered?items.findIndex(([code])=>code===d.progress_stage):-1;
@@ -73,7 +79,7 @@ function leg(t,d){
    const tag=fmt.format(i+1); const flag=first?"البداية":last?"النهاية":"";
    return '<li class="journey-step journey-'+status+'"'+(status==="current"?' aria-current="step"':'')+'>'+'<div class="journey-pin" aria-label="'+esc(title)+'">'+tag+(flag?'<span class="journey-flag">'+flag+'</span>':'')+'</div><div class="journey-main">'+main+'</div>'+(side?'<div class="journey-extra">'+side+'</div>':'')+'</li>';
  }).join("");
- return hero(t)+'<div class="journey-status" role="status"><strong>'+esc(state)+'</strong>'+updated+'</div><div class="journey-route-board" data-reverse="'+(from==='makkah'?'yes':'no')+'">'+routeDrawing(from==='makkah')+'<ol class="journey-steps" aria-label="مسار الرحلة من البداية للنهاية">'+rows+'</ol></div>';
+ return hero(t)+cash(d)+'<div class="journey-status" role="status"><strong>'+esc(state)+'</strong>'+updated+'</div><div class="journey-route-board" data-reverse="'+(from==='makkah'?'yes':'no')+'">'+routeDrawing(from==='makkah')+'<ol class="journey-steps" aria-label="مسار الرحلة من البداية للنهاية">'+rows+'</ol></div>';
 }
 
 let resizeRoute=null;

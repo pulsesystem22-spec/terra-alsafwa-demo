@@ -71,3 +71,18 @@
  .journey-route-board .journey-side-note{padding:.4rem .35rem}
  .journey-route-board .trace-edge{stroke-width:15px}.journey-route-board .trace-road{stroke-width:11px}
 }
+
+/* Readable room-price table above the route. */
+.journey-prices{width:min(100%,535px);margin:.72rem auto 1.15rem;background:#fffbf2;border:1px solid #dfcfab;border-radius:15px;box-shadow:0 7px 22px #62502914;overflow:hidden}
+.journey-price-heading{padding:.55rem 1rem;display:flex;align-items:center;gap:.5rem;background:#596445;color:#fffaf0}
+.journey-price-heading h2{font:inherit;font-weight:800;font-size:1.09rem;margin:0;color:inherit}
+.journey-price-heading span{color:#e9d291;font-size:.82rem}
+.journey-price-table{width:100%;margin:0;table-layout:auto;border-collapse:collapse;font-size:clamp(.85rem,2.8vw,.98rem);color:#34422e}
+.journey-price-table th,.journey-price-table td{padding:.52rem clamp(.7rem,3vw,1.1rem);text-align:start;border:0;border-bottom:1px solid #e8dfcc;white-space:normal}
+.journey-price-table thead{background:#eae4d0;color:#484f37}
+.journey-price-table tbody th{font-weight:650}
+.journey-price-table td,.journey-price-table thead th:last-child{text-align:end}
+.journey-price-table td{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:850;color:#3d5135}
+.journey-price-table tbody tr:nth-child(even){background:#f7f1e4}
+.journey-price-table tbody tr:last-child>*{border-bottom:0}
+.journey-price-note{margin:0;padding:.6rem clamp(.7rem,3vw,1.1rem);border-top:1px solid #e3d7bc;background:#f9f1db;color:#5b4c31;font-size:.86rem;overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext}
