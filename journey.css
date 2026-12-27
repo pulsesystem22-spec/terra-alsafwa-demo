@@ -158,3 +158,7 @@
 .journey-route-board .journey-transfer> :is(.journey-main,.journey-extra){align-self:start}
 
 .journey-kaaba-marker{position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);width:clamp(63px,8vw,94px);max-width:none;height:auto;pointer-events:none;filter:drop-shadow(0 2px 1px #56442945)}
+
+.journey-route-board .journey-step:not(.journey-current) > .journey-pin{background:#66696b;border-color:#f3f1ec;color:#fff}
+.journey-route-board .journey-current > .journey-pin{background:#99463a;outline-color:#99463a;color:#fff}
+.journey-route-board .journey-pin .journey-here{top:calc(100% + 7px);bottom:auto;background:#99463a;font-weight:800;z-index:2}
