@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="نسخة تجريبية من تيرا الصفوة للحج والعمرة"><title>تيرا الصفوة | الحج والعمرة</title><link rel="stylesheet" href="style.css">
+<header><a class="brand" href="#trips"><img src="logo.jpg" alt=""><span>تيرا الصفوة<small>لرحلات الحج والعمرة</small></span></a><nav aria-label="عرض النسخة"><button id="visitor" type="button">الرحلات</button><button id="office" type="button">لوحة الشركة</button></nav></header>
+<aside class="notice">لوحة تجريبية فقط • غير متصلة بقاعدة البيانات • لا تدخل بيانات حقيقية</aside>
+<main id="visitorView"><section class="hero"><div><span class="eyebrow">تيرا الصفوة للسياحة</span><h1>رحلتك إلى<br>مكة والمدينة</h1><p>استعرض برامج الحج والعمرة، وشوف تفاصيل الرحلة قبل ما تقدّم طلب حجز.</p><a class="primary" href="#trips">استعرض الرحلات</a></div><div class="emblem"><img src="logo.jpg" alt="شعار تيرا للسياحة، حج وعمرة"></div></section>
+<section id="trips" class="section"><div class="sectionhead"><div><h2>برامج الرحلات</h2><p>اختار البرنامج وشوف المدة والإقامة والسعر التجريبي.</p></div><div class="filters" id="filter" aria-label="نوع الرحلة"></div></div><div id="cards" class="cards"></div></section></main>
+<main id="officeView" class="section" hidden><div class="sectionhead"><div><span class="eyebrow">وضع الموظف التجريبي</span><h1>لوحة الشركة</h1><p>تابع الطلبات وسجّل المدفوعات وحالة المستندات.</p></div><button class="primary" type="button" id="newTrip">إضافة برنامج</button></div><div id="stats" class="stats"></div><section class="box"><h2>طلبات الحجز</h2><p id="staffEmpty">لسه مفيش طلبات. جرّب تبعت طلب من صفحة الرحلات.</p><div id="bookings"></div></section><section class="box"><h2>إدارة البرامج</h2><div id="programs"></div></section></main>
+<footer>تيرا الصفوة للحج والعمرة <span>•</span> معاينة للتجربة فقط</footer>
+<dialog id="modal"><button type="button" class="close" id="closeModal" aria-label="إغلاق">×</button><div id="modalBody"></div></dialog><p id="toast" role="status" hidden></p>
+<dialog id="demoLogin" aria-labelledby="demoTitle">
+<form method="dialog" id="demoForm" autocomplete="off">
+<h2 id="demoTitle">دخول تجريبي للوحة الشركة</h2>
+<p>دي معاينة على جهازك بس. استخدم بيانات التجربة، مش أي كلمة سر حقيقية.</p>
+<label>اسم المستخدم <input id="demoUser" dir="ltr" autocomplete="off" required></label>
+<label>الرمز التجريبي <input id="demoPass" dir="ltr" type="password" inputmode="numeric" autocomplete="off" required></label>
+<p id="demoError" role="alert" hidden>اسم المستخدم أو الرمز التجريبي مش صحيح.</p>
+<button class="primary" type="submit">دخول</button>
+</form></dialog>
+<script type="module">
+const $=id=>document.getElementById(id), key="tera-demo-admin-preview-v1";
+const seed={trips:[{id:1,title:"عمرة اقتصادية",type:"عمرة",days:10,price:29000,stay:"٧ ليالٍ في مكة و٣ في المدينة",open:true},{id:2,title:"عمرة مميزة",type:"عمرة",days:12,price:42500,stay:"٨ ليالٍ في مكة و٤ في المدينة",open:true},{id:3,title:"برنامج حج",type:"حج",days:18,price:195000,stay:"إقامة في مكة والمدينة ومتابعة المشاعر",open:true}],bookings:[]};
+let data;try{data=JSON.parse(localStorage.getItem(key))||structuredClone(seed)}catch{data=structuredClone(seed)}
+const save=()=>localStorage.setItem(key,JSON.stringify(data));
+const money=n=>new Intl.NumberFormat("ar-EG").format(n)+" ج.م.";
+const number=n=>new Intl.NumberFormat("ar-EG").format(n);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let filter="الكل",office=false,timer;
+const toast=(s)=>{$("toast").textContent=s;$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,3600)};
+const statuses=["طلب جديد","قيد المراجعة","مؤكد","ملغي"];
+const docs=["غير مكتملة","تحت المراجعة","مكتملة"];
+function render(){
+ $("visitorView").hidden=office;$("officeView").hidden=!office;
+ $("visitor").classList.toggle("active",!office);$("office").classList.toggle("active",office);
+ $("filter").innerHTML=["الكل","عمرة","حج"].map(t=>`<button type="button" data-filter="${t}" class="${filter===t?"active":""}" aria-pressed="${filter===t}">${t}</button>`).join("");
+ $("cards").innerHTML=data.trips.filter(t=>t.open&&(filter==="الكل"||t.type===filter)).map(t=>`<article class="card"><span class="pill">${t.type} · نموذج تجريبي</span><h3>${esc(t.title)}</h3><p class="muted">${number(t.days)} يومًا · ${esc(t.stay)}</p><strong class="price">${money(t.price)}</strong><button type="button" data-request="${t.id}">جرّب طلب حجز</button></article>`).join("")||"<p>مفيش برامج متاحة في التصنيف ده.</p>";
+ $("stats").innerHTML=[["طلبات الحجز",number(data.bookings.length)],["حجوزات مؤكدة",number(data.bookings.filter(x=>x.status==="مؤكد").length)],["مدفوعات مسجلة",money(data.bookings.reduce((a,b)=>a+b.paid,0))]].map(([l,v])=>`<div class="stat">${l}<strong>${v}</strong></div>`).join("");
+ $("staffEmpty").hidden=data.bookings.length>0;
+ $("bookings").innerHTML=data.bookings.map(b=>`<div class="row"><div class="details"><strong>${esc(b.alias)} · ${esc(b.trip)}</strong><p class="muted">${esc(b.code)} · ${number(b.people)} مسافر · ${b.status}</p><p>المتبقي: ${money(b.total-b.paid)} · المستندات: ${b.docs}</p></div><button type="button" data-booking="${b.code}">تحديث الطلب</button></div>`).join("");
+ $("programs").innerHTML=data.trips.map(t=>`<div class="row"><div><strong>${esc(t.title)}</strong><p class="muted">${t.type} · ${money(t.price)} · ${t.open?"معروض":"مخفي"}</p></div><div class="actions"><button type="button" data-trip="${t.id}">تعديل</button><button type="button" data-toggle="${t.id}">${t.open?"إخفاء":"عرض"}</button></div></div>`).join("");
+}
+function show(inside,onSubmit){
+ $("modalBody").innerHTML=inside;$("modal").showModal();
+ const form=$("modalBody").querySelector("form");
+ if(form)form.onsubmit=e=>{e.preventDefault();if(onSubmit(new FormData(form),form)!==false){save();$("modal").close();render()}};
+}
+function view(isOffice){office=isOffice;render();window.scrollTo(0,0)}
+$("visitor").onclick=()=>view(false);$("office").onclick=()=>{$("demoError").hidden=true;$("demoLogin").showModal()};$("closeModal").onclick=()=>$("modal").close();
+function book(t){show(`<h2>طلب حجز تجريبي</h2><p>${esc(t.title)} · ${money(t.price)} للفرد</p><p class="muted">الطلب للتجربة ومش حجز فعلي.</p><form><label>اسم تجريبي<input name="alias" value="عميل تجريبي" maxlength="50" required></label><label>عدد المسافرين<input type="number" name="people" min="1" max="20" value="1" required></label><button class="primary">إرسال الطلب التجريبي</button></form>`,f=>{
+ const code="TS-"+Date.now().toString(36).toUpperCase();
+ data.bookings.unshift({code,alias:f.get("alias").trim()||"عميل تجريبي",trip:t.title,people:+f.get("people"),total:t.price*+f.get("people"),paid:0,status:statuses[0],docs:docs[0]});toast("تم حفظ طلب "+code+" في لوحة الشركة على نفس المتصفح.");
+});}
+const options=(values,selected)=>values.map(v=>`<option ${v===selected?"selected":""}>${v}</option>`).join("");
+function editBooking(b){show(`<h2>تحديث طلب ${esc(b.code)}</h2><p>إجمالي الحجز التجريبي: ${money(b.total)}</p><form><label>الحالة<select name="status">${options(statuses,b.status)}</select></label><label>المبلغ المدفوع الإجمالي<input type="number" name="paid" min="0" max="${b.total}" value="${b.paid}" required></label><label>المستندات<select name="docs">${options(docs,b.docs)}</select></label><button class="primary">حفظ التحديث</button></form>`,f=>{Object.assign(b,{status:f.get("status"),paid:+f.get("paid"),docs:f.get("docs")});toast("تم تحديث الطلب.")});}
+function editTrip(t){show(`<h2>${t?"تعديل البرنامج":"إضافة برنامج"}</h2><form><label>اسم البرنامج<input name="title" maxlength="60" required value="${esc(t?.title)}"></label><label>النوع<select name="type">${options(["عمرة","حج"],t?.type)}</select></label><label>المدة بالأيام<input name="days" type="number" min="1" max="120" required value="${t?.days??""}"></label><label>السعر التجريبي بالجنيه<input name="price" type="number" min="1" max="9999999" required value="${t?.price??""}"></label><label>الإقامة<input name="stay" maxlength="100" required value="${esc(t?.stay)}"></label><button class="primary">حفظ البرنامج</button></form>`,f=>{
+ const patch={title:f.get("title").trim(),type:f.get("type"),days:+f.get("days"),price:+f.get("price"),stay:f.get("stay").trim()};if(!patch.title||!patch.stay){toast("اكتب اسم البرنامج والإقامة.");return false}
+ if(t)Object.assign(t,patch);else data.trips.push({id:Date.now(),open:true,...patch});toast("تم حفظ البرنامج.");
+});}
+$("newTrip").onclick=()=>editTrip(null);
+document.addEventListener("click",e=>{const el=e.target.closest("button");if(!el)return;const a=el.dataset;
+ if(a.filter){filter=a.filter;render()}
+ if(a.request){const t=data.trips.find(t=>t.id===+a.request&&t.open);if(t)book(t)}
+ if(a.booking){const b=data.bookings.find(b=>b.code===a.booking);if(b)editBooking(b)}
+ if(a.trip){const t=data.trips.find(t=>t.id===+a.trip);if(t)editTrip(t)}
+ if(a.toggle){const t=data.trips.find(t=>t.id===+a.toggle);if(t){t.open=!t.open;save();render()}}
+});
+render();
+
+
+$("demoForm").onsubmit=e=>{
+ e.preventDefault();
+ const valid=$("demoUser").value.trim().toLowerCase()==="admin"&&$("demoPass").value==="1234";
+ $("demoPass").value="";
+ if(!valid){$("demoError").hidden=false;$("demoPass").focus();return}
+ $("demoLogin").close();view(true);
+};
+$("demoLogin").showModal();
+</script></html>
