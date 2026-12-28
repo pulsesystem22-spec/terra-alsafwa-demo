@@ -129,6 +129,26 @@ const umrahGuides=[
  ["ابدأ من الصفا واتجه للمروة: ده الشوط الأول.","الرجوع من المروة للصفا شوط تاني. كمّل ٧ أشواط، وآخرها عند المروة."],
  ["بعد السعي، يحلق الرجل شعره أو يقصّره، والمرأة تقصّ قدرًا يسيرًا من أطراف شعرها.","بكده تتم العمرة وينتهي إحرامها. في التمتّع، بتحرم للحج من جديد لما يبدأ."]
 ];
+const umrahDhikr=[
+ [
+  ["عند الميقات","عند الدخول في نسك العمرة: لبيك عمرةً."],
+  ["التلبية","لبيك اللهم لبيك، لبيك لا شريك لك لبيك، إن الحمد والنعمة لك والملك، لا شريك لك."],
+  ["في الطريق إلى الحرم","ردّد التلبية حتى تبدأ الطواف."]
+ ],
+ [
+  ["عند محاذاة الحجر الأسود","الله أكبر، عند بداية كل شوط."],
+  ["بين الركن اليماني والحجر الأسود","ربنا آتنا في الدنيا حسنةً وفي الآخرة حسنةً وقنا عذاب النار."],
+  ["في باقي الطواف","اذكر الله وادعُ بما تحب. مفيش دعاء مخصوص لكل شوط."]
+ ],
+ [
+  ["عند بداية السعي على الصفا","﴿إن الصفا والمروة من شعائر الله﴾، ثم: أبدأ بما بدأ الله به."],
+  ["على الصفا والمروة","استقبل القبلة وكبّر، وقل: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير. لا إله إلا الله وحده، أنجز وعده، ونصر عبده، وهزم الأحزاب وحده. كرّر الذكر ثلاث مرات وادعُ بينه."],
+  ["أثناء السعي","اذكر الله وادعُ بما تحب، من غير دعاء مخصوص لكل شوط."]
+ ],
+ [
+  ["عند الحلق أو التقصير","مفيش ذكر مخصوص للتحلّل. ممكن تحمد ربنا وتدعي بقبول العمرة، من غير التزام بصيغة معيّنة."]
+ ]
+];
 const umrahArt=[
  {label:"رسم توضيحي للميقات وملابس الإحرام",caption:"بداية العمرة: الإحرام من الميقات",body:`
   <path d="M40 155h240" stroke="#dccda6" stroke-width="2" stroke-dasharray="4 6"/>
@@ -168,8 +188,8 @@ function hajjRoute(){
  const picker='<div class="journey-cover-sub hajj-picker" role="group" aria-label="نوع الحج">'+Object.entries(hajjModes).map(([key,value])=>'<button type="button" data-hajj-mode="'+key+'" aria-pressed="'+(key===active)+'" aria-controls="hajj-mode-route">'+esc(value.label)+'</button>').join("")+'</div>';
  const changes=active==="tamattu"?{}:{0:mode.start,1:"التوجّه إلى منى يوم التروية والمبيت فيها، مع البقاء على الإحرام نفسه.",4:mode.sacrifice,5:"طواف الإفاضة في المسجد الحرام، وسعي الحج إن لم يكن الحاج قد أدّاه بعد طواف القدوم."};
  const umrahSteps=[["الإحرام","من الميقات"],["الطواف","٧ أشواط حول الكعبة"],["السعي","٧ أشواط بين الصفا والمروة"],["التحلّل","بالحلق أو التقصير"]];
- const umrahBranch='<section class="hajj-umrah-branch" aria-labelledby="first-umrah-title"><h3 id="first-umrah-title">خطوات العمرة</h3><ol>'+umrahSteps.map(([title,note],i)=>'<li id="hajj-umrah-step-'+i+'" data-umrah-copy="'+i+'"><span class="hajj-umrah-dot" aria-hidden="true">'+fmt.format(i+1)+'</span><div><button class="umrah-guide-trigger" type="button" data-umrah-guide="'+i+'" aria-haspopup="dialog" aria-controls="umrah-guide-dialog">'+esc(title)+'</button><small>'+esc(note)+'</small></div></li>').join("")+'</ol><p>بعدها الإقامة في مكة حتى بدء الحج.</p></section>';
- const guideDialog='<dialog class="umrah-guide-dialog" id="umrah-guide-dialog" aria-labelledby="umrah-guide-heading"><div class="umrah-guide-panel"><p class="umrah-guide-kicker">إرشادات العمرة</p><h2 id="umrah-guide-heading"></h2><figure class="umrah-guide-illustration"></figure><ul class="umrah-guide-points"></ul><a href="https://www.nusuk.sa/en/coming-for-umrah/how-to-perform-umrah/">دليل العمرة من نسك</a><form method="dialog"><button type="submit" autofocus>إغلاق</button></form></div></dialog>';
+ const umrahBranch='<section class="hajj-umrah-branch" aria-labelledby="first-umrah-title"><h3 id="first-umrah-title">خطوات العمرة</h3><ol>'+umrahSteps.map(([title,note],i)=>'<li id="hajj-umrah-step-'+i+'" data-umrah-copy="'+i+'"><span class="hajj-umrah-dot" aria-hidden="true">'+fmt.format(i+1)+'</span><div><div class="umrah-step-actions"><button class="umrah-guide-trigger" type="button" data-umrah-guide="'+i+'" aria-haspopup="dialog" aria-controls="umrah-guide-dialog">'+esc(title)+'</button><button class="umrah-dhikr-trigger" type="button" data-umrah-dhikr="'+i+'" data-step-title="'+esc(title)+'" aria-label="أذكار '+esc(title)+'" aria-haspopup="dialog" aria-controls="umrah-guide-dialog"><span aria-hidden="true">▶</span></button></div><small>'+esc(note)+'</small></div></li>').join("")+'</ol><p>بعدها الإقامة في مكة حتى بدء الحج.</p></section>';
+ const guideDialog='<dialog class="umrah-guide-dialog" id="umrah-guide-dialog" aria-labelledby="umrah-guide-heading"><div class="umrah-guide-panel"><p class="umrah-guide-kicker">إرشادات العمرة</p><h2 id="umrah-guide-heading"></h2><figure class="umrah-guide-illustration"></figure><ul class="umrah-guide-points"></ul><ol class="umrah-dhikr-list" hidden></ol><a href="https://www.nusuk.sa/en/coming-for-umrah/how-to-perform-umrah/">دليل العمرة من نسك</a><form method="dialog"><button type="submit" autofocus>إغلاق</button></form></div></dialog>';
  const umrahRing='<span class="hajj-umrah-ring" role="group" aria-label="اختيار خطوة العمرة">'+umrahSteps.map(([title],i)=>'<button type="button" class="hajj-umrah-orbit" data-umrah-step="'+i+'" aria-label="'+fmt.format(i+1)+'، '+esc(title)+'" aria-controls="hajj-umrah-step-'+i+'" aria-pressed="false">'+fmt.format(i+1)+'</button>').join("")+'</span>';
  const rows=hajjStops.map((stop,i)=>({...stop,text:changes[i]??stop.text})).map((s,i)=>'<li class="journey-step hajj-stop'+(i===0&&active==="tamattu"?' hajj-umrah-stop':'')+'"><span class="journey-pin">'+fmt.format(i+1)+(i===0&&active==="tamattu"?umrahRing:'')+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2>'+(i===0&&active==="tamattu"?umrahBranch:'<p>'+esc(s.text)+'</p>')+'</article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
  const refs=hajjSources.map(([label,url])=>'<a href="'+esc(url)+'">'+esc(label)+'</a>').join(' <span aria-hidden="true">·</span> ');
@@ -290,14 +310,29 @@ async function refreshTracking(){
 }
 if(isHajjDemo){
  content.addEventListener("click",event=>{
+  const dhikr=event.target.closest("button[data-umrah-dhikr]");
   const guide=event.target.closest("button[data-umrah-guide]");
-  if(guide){
-   const notes=umrahGuides[Number(guide.dataset.umrahGuide)];
+  if(dhikr||guide){
+   const trigger=dhikr||guide;
+   const index=Number(dhikr?trigger.dataset.umrahDhikr:trigger.dataset.umrahGuide);
+   const notes=dhikr?umrahDhikr[index]:umrahGuides[index];
    const dialog=content.querySelector("#umrah-guide-dialog");
    if(!notes||!dialog||dialog.open)return;
-   dialog.querySelector("#umrah-guide-heading").textContent=guide.textContent;
-   dialog.querySelector(".umrah-guide-illustration").innerHTML=umrahGuideArt(Number(guide.dataset.umrahGuide));
-   dialog.querySelector(".umrah-guide-points").innerHTML=notes.map(note=>'<li>'+esc(note)+'</li>').join("");
+   const art=dialog.querySelector(".umrah-guide-illustration");
+   const points=dialog.querySelector(".umrah-guide-points");
+   const list=dialog.querySelector(".umrah-dhikr-list");
+   dialog.querySelector(".umrah-guide-kicker").textContent=dhikr?"أذكار العمرة":"إرشادات العمرة";
+   dialog.querySelector("#umrah-guide-heading").textContent=dhikr?"أذكار "+trigger.dataset.stepTitle:trigger.textContent;
+   art.hidden=points.hidden=Boolean(dhikr);
+   list.hidden=!dhikr;
+   if(dhikr){
+    art.innerHTML=points.innerHTML="";
+    list.innerHTML=notes.map(([when,recite])=>'<li><strong>'+esc(when)+'</strong><p>'+esc(recite)+'</p></li>').join("");
+   }else{
+    list.innerHTML="";
+    art.innerHTML=umrahGuideArt(index);
+    points.innerHTML=notes.map(note=>'<li>'+esc(note)+'</li>').join("");
+   }
    dialog.showModal();
    return;
   }
