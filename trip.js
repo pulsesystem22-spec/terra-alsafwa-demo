@@ -60,7 +60,7 @@ function landscape(city="route",small=false){
  return '<svg class="'+(small?'journey-sketch':'journey-landscape')+'" viewBox="0 0 256 160" fill="none" aria-hidden="true"><g stroke="#706f50" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><g opacity="'+(makkah||medina?'.35':'.7')+'">'+peaks+'</g>'+masjid+'</g></svg>';
 }
 function hero(t){
- return '<div class="journey-cover">'+landscape("route",true)+'<div class="journey-cover-copy"><p class="journey-eyebrow"><span></span> تيرا الصفوة <span></span></p><h1 id="trip-title">'+esc(t.title)+'</h1><p class="journey-cover-sub">'+(t===hajjDemo?'حج التمتّع <span>✦</span> مكة والمشاعر المقدّسة':(t.kind==="hajj"?"رحلة حج":"رحلة عمرة")+' <span>✦</span> مكة المكرمة والمدينة المنورة')+'</p><span class="journey-ribbon">'+(t===hajjDemo?'من الميقات إلى طواف الوداع':'محطات الرحلة من السفر للعودة')+'</span></div></div>';
+ return '<div class="journey-cover">'+landscape("route",true)+'<div class="journey-cover-copy"><p class="journey-eyebrow"><span></span> تيرا الصفوة <span></span></p><h1 id="trip-title">'+(t===hajjDemo?'رحلة الحج<br>مسار المناسك':esc(t.title))+'</h1><p class="journey-cover-sub">'+(t===hajjDemo?'حج التمتّع <span>✦</span> مكة والمشاعر المقدّسة':(t.kind==="hajj"?"رحلة حج":"رحلة عمرة")+' <span>✦</span> مكة المكرمة والمدينة المنورة')+'</p><span class="journey-ribbon">'+(t===hajjDemo?'من الميقات إلى طواف الوداع':'محطات الرحلة من السفر للعودة')+'</span></div></div>';
 }
 function hotelPhoto(t,d,city){
  if(!Array.isArray(t.hotel_photos)||!t.hotel_photos.includes(city))return '';
