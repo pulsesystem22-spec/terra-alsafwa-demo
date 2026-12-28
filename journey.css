@@ -241,3 +241,13 @@
 .umrah-guide-illustration svg{display:block;width:min(100%,20rem);max-height:29vh;height:auto;margin-inline:auto}
 .umrah-guide-illustration svg text{font:700 13px system-ui,sans-serif;fill:#44523a;text-anchor:middle}
 .umrah-guide-illustration figcaption{margin:.28rem 0 0;color:#60543c;line-height:1.35;font-size:.84rem;text-align:center}
+
+.umrah-step-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.12rem .32rem}
+.hajj-umrah-branch .umrah-dhikr-trigger{display:grid;place-items:center;width:27px;height:27px;min-width:27px;min-height:27px;margin:0;padding:0;border:1px solid #c2b084;border-radius:50%;background:#f3e8cb;color:#47523b;font:700 .66rem/1 system-ui,sans-serif;cursor:pointer}
+.hajj-umrah-branch .umrah-dhikr-trigger:hover,.hajj-umrah-branch .umrah-dhikr-trigger:focus-visible{background:#586748;color:#fff8e6}
+.umrah-guide-dialog [hidden]{display:none!important}
+.umrah-dhikr-list{padding-inline-start:1.35rem;margin:.25rem 0 1rem;color:#394b35}
+.umrah-dhikr-list li{padding:.34rem .28rem .52rem;border-bottom:1px solid #e5d6b6}
+.umrah-dhikr-list li::marker{color:#9a5140;font-weight:800}
+.umrah-dhikr-list li strong{color:#83513b}
+.umrah-dhikr-list p{margin:.15rem 0 0;line-height:1.65}
