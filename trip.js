@@ -123,16 +123,23 @@ function getHajjMode(){
  const key=new URLSearchParams(location.search).get("nusuk");
  return Object.hasOwn(hajjModes,key)?key:"tamattu";
 }
+const umrahGuides=[
+ ["انْوِ الدخول في العمرة عند الميقات، وابدأ التلبية.","البس ملابس الإحرام المناسبة قبل الدخول في النسك.","بعد الإحرام، التزم بمحظوراته لحد التحلّل."],
+ ["ابدأ من محاذاة الحجر الأسود، وخلي الكعبة على شمالك.","طُف ٧ أشواط. كل شوط يبدأ وينتهي عند محاذاة الحجر الأسود.","لو المكان زحمة، ما تزاحمش عشان توصل للحجر."],
+ ["ابدأ من الصفا واتجه للمروة: ده الشوط الأول.","الرجوع من المروة للصفا شوط تاني. كمّل ٧ أشواط، وآخرها عند المروة."],
+ ["بعد السعي، يحلق الرجل شعره أو يقصّره، والمرأة تقصّ قدرًا يسيرًا من أطراف شعرها.","بكده تتم العمرة وينتهي إحرامها. في التمتّع، بتحرم للحج من جديد لما يبدأ."]
+];
 function hajjRoute(){
  const active=getHajjMode(),mode=hajjModes[active];
  const picker='<div class="journey-cover-sub hajj-picker" role="group" aria-label="نوع الحج">'+Object.entries(hajjModes).map(([key,value])=>'<button type="button" data-hajj-mode="'+key+'" aria-pressed="'+(key===active)+'" aria-controls="hajj-mode-route">'+esc(value.label)+'</button>').join("")+'</div>';
  const changes=active==="tamattu"?{}:{0:mode.start,1:"التوجّه إلى منى يوم التروية والمبيت فيها، مع البقاء على الإحرام نفسه.",4:mode.sacrifice,5:"طواف الإفاضة في المسجد الحرام، وسعي الحج إن لم يكن الحاج قد أدّاه بعد طواف القدوم."};
  const umrahSteps=[["الإحرام","من الميقات"],["الطواف","٧ أشواط حول الكعبة"],["السعي","٧ أشواط بين الصفا والمروة"],["التحلّل","بالحلق أو التقصير"]];
- const umrahBranch='<section class="hajj-umrah-branch" aria-labelledby="first-umrah-title"><h3 id="first-umrah-title">خطوات العمرة</h3><ol>'+umrahSteps.map(([title,note],i)=>'<li id="hajj-umrah-step-'+i+'" data-umrah-copy="'+i+'"><span class="hajj-umrah-dot" aria-hidden="true">'+fmt.format(i+1)+'</span><div><strong>'+esc(title)+'</strong><small>'+esc(note)+'</small></div></li>').join("")+'</ol><p>بعدها الإقامة في مكة حتى بدء الحج.</p></section>';
+ const umrahBranch='<section class="hajj-umrah-branch" aria-labelledby="first-umrah-title"><h3 id="first-umrah-title">خطوات العمرة</h3><ol>'+umrahSteps.map(([title,note],i)=>'<li id="hajj-umrah-step-'+i+'" data-umrah-copy="'+i+'"><span class="hajj-umrah-dot" aria-hidden="true">'+fmt.format(i+1)+'</span><div><button class="umrah-guide-trigger" type="button" data-umrah-guide="'+i+'" aria-haspopup="dialog" aria-controls="umrah-guide-dialog">'+esc(title)+'</button><small>'+esc(note)+'</small></div></li>').join("")+'</ol><p>بعدها الإقامة في مكة حتى بدء الحج.</p></section>';
+ const guideDialog='<dialog class="umrah-guide-dialog" id="umrah-guide-dialog" aria-labelledby="umrah-guide-heading"><div class="umrah-guide-panel"><p class="umrah-guide-kicker">إرشادات العمرة</p><h2 id="umrah-guide-heading"></h2><ul class="umrah-guide-points"></ul><a href="https://www.nusuk.sa/en/coming-for-umrah/how-to-perform-umrah/">دليل العمرة من نسك</a><form method="dialog"><button type="submit" autofocus>إغلاق</button></form></div></dialog>';
  const umrahRing='<span class="hajj-umrah-ring" role="group" aria-label="اختيار خطوة العمرة">'+umrahSteps.map(([title],i)=>'<button type="button" class="hajj-umrah-orbit" data-umrah-step="'+i+'" aria-label="'+fmt.format(i+1)+'، '+esc(title)+'" aria-controls="hajj-umrah-step-'+i+'" aria-pressed="false">'+fmt.format(i+1)+'</button>').join("")+'</span>';
  const rows=hajjStops.map((stop,i)=>({...stop,text:changes[i]??stop.text})).map((s,i)=>'<li class="journey-step hajj-stop'+(i===0&&active==="tamattu"?' hajj-umrah-stop':'')+'"><span class="journey-pin">'+fmt.format(i+1)+(i===0&&active==="tamattu"?umrahRing:'')+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2>'+(i===0&&active==="tamattu"?umrahBranch:'<p>'+esc(s.text)+'</p>')+'</article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
  const refs=hajjSources.map(([label,url])=>'<a href="'+esc(url)+'">'+esc(label)+'</a>').join(' <span aria-hidden="true">·</span> ');
- return hero(hajjDemo,picker)+'<div id="hajj-mode-route"><aside class="hajj-route-note" role="status"><strong>مسار حج '+esc(mode.label)+'</strong><p>'+esc(mode.intro)+'</p><p>مسار توضيحي، مش حجز أو تتبّع مباشر. ترتيب بعض الأعمال ومواعيد التنقل ممكن تختلف حسب تنظيم الحملة.</p></aside><div class="journey-route-board hajj-route" data-reverse="no">'+routeDrawing(false)+'<ol class="journey-steps" aria-label="محطات حج '+esc(mode.label)+'">'+rows+'</ol></div><aside class="hajj-route-note"><strong>المراجع الرسمية</strong><p>'+refs+'</p></aside></div>';
+ return hero(hajjDemo,picker)+'<div id="hajj-mode-route"><aside class="hajj-route-note" role="status"><strong>مسار حج '+esc(mode.label)+'</strong><p>'+esc(mode.intro)+'</p><p>مسار توضيحي، مش حجز أو تتبّع مباشر. ترتيب بعض الأعمال ومواعيد التنقل ممكن تختلف حسب تنظيم الحملة.</p></aside><div class="journey-route-board hajj-route" data-reverse="no">'+routeDrawing(false)+'<ol class="journey-steps" aria-label="محطات حج '+esc(mode.label)+'">'+rows+'</ol></div><aside class="hajj-route-note"><strong>المراجع الرسمية</strong><p>'+refs+'</p></aside>'+(active==="tamattu"?guideDialog:'')+'</div>';
 }
 function leg(t,d){
  if(t===hajjDemo)return hajjRoute();
@@ -249,6 +256,17 @@ async function refreshTracking(){
 }
 if(isHajjDemo){
  content.addEventListener("click",event=>{
+  const guide=event.target.closest("button[data-umrah-guide]");
+  if(guide){
+   const notes=umrahGuides[Number(guide.dataset.umrahGuide)];
+   const dialog=content.querySelector("#umrah-guide-dialog");
+   if(!notes||!dialog||dialog.open)return;
+   dialog.querySelector("#umrah-guide-heading").textContent=guide.textContent;
+   dialog.querySelector(".umrah-guide-points").innerHTML=notes.map(note=>'<li>'+esc(note)+'</li>').join("");
+   dialog.showModal();
+   return;
+  }
+  if(event.target.matches?.("#umrah-guide-dialog")){event.target.close();return;}
   const step=event.target.closest("button[data-umrah-step]")?.dataset.umrahStep;
   if(step!==undefined){
    content.querySelectorAll("button[data-umrah-step]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.umrahStep===step)));
