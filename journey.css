@@ -182,3 +182,10 @@
 .hajj-route .journey-card p{line-height:1.55;font-size:clamp(.83rem,3.45vw,1.07rem)}
 .hajj-route .journey-extra :is(img,svg){display:block;width:min(94%,180px);height:auto;margin-inline:auto}
 @media(max-width:620px){.hajj-route .journey-card{padding:.52rem .48rem}.hajj-route .journey-kicker{font-size:.68rem}.hajj-route .journey-card h2{font-size:clamp(.91rem,4vw,1.22rem)}}
+
+
+.hajj-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:min(100%,23rem);margin:.8rem auto 1rem;position:relative;z-index:1}
+.hajj-picker button{padding:.34rem .2rem;min-width:0;min-block-size:44px;border:1px solid #b1b79e;border-radius:999px;background:#fffaf0;color:#38482f;cursor:pointer;white-space:nowrap}
+.hajj-picker button{font-family:inherit;font-size:clamp(.82rem,3.5vw,1.1rem);font-weight:700;line-height:1.2}
+.hajj-picker button[aria-pressed="true"]{background:#445839;border-color:#445839;color:#fff;box-shadow:0 2px 7px #32462830}
+.hajj-picker button:focus-visible{outline:2px solid #79511e;outline-offset:2px}
