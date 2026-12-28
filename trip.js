@@ -1,3 +1,4 @@
+import {dhikrAudio} from "./dhikr-audio.js?v=1";
 import {hajjDemo,hajjStops,hajjSources} from "./hajj-demo.js?v=1";
 
 const api="https://swaterplant.pulseclinic.site/tera/public/";
@@ -316,7 +317,8 @@ function stopDhikrAudio(){
  current.button.setAttribute("aria-pressed","false");
  current.button.setAttribute("aria-label","استمع: "+current.title);
  current.button.textContent="▶";
- window.speechSynthesis?.cancel();
+ current.audio.pause();
+ current.audio.currentTime=0;
 }
 function playDhikrLine(button){
  const row=button.closest("li"),dialog=button.closest("dialog");
@@ -329,30 +331,24 @@ function playDhikrLine(button){
  status.hidden=true;
  if(previous||!line)return;
  const unavailable=()=>{
-  status.textContent="الصوت العربي مش متاح دلوقتي. فعّل الصوت العربي من إعدادات تحويل النص إلى كلام في الجهاز، أو جرّب فتح الصفحة في Chrome.";
+  status.textContent="التسجيل ما اشتغلش. جرّب تشغيله تاني.";
   status.hidden=false;
  };
- const engine=window.speechSynthesis;
- if(!engine||typeof SpeechSynthesisUtterance!=="function"){unavailable();return;}
- const voices=engine.getVoices(),arabic=voices.filter(voice=>/^ar(?:[-_]|$)/i.test(voice.lang));
- const voice=arabic.find(v=>v.localService&&/^ar[-_]sa$/i.test(v.lang))??arabic.find(v=>v.localService)??arabic[0];
- if(voices.length&&!voice){unavailable();return;}
- const utterance=new SpeechSynthesisUtterance(line);
- utterance.lang=voice?.lang??"ar-SA";
- if(voice)utterance.voice=voice;
- utterance.rate=.84;
- activeDhikrAudio={button,title,utterance};
+ const recording=dhikrAudio[button.dataset.dhikrAudio];
+ if(!recording){unavailable();return;}
+ const audio=new Audio(recording);
+ activeDhikrAudio={button,title,audio};
  button.setAttribute("aria-pressed","true");
  button.setAttribute("aria-label","أوقف القراءة: "+title);
  button.textContent="■";
  const finish=(failed)=>{
-  if(activeDhikrAudio?.utterance!==utterance)return;
+  if(activeDhikrAudio?.audio!==audio)return;
   stopDhikrAudio();
   if(failed&&dialog.open)unavailable();
  };
- utterance.onend=()=>finish(false);
- utterance.onerror=()=>finish(true);
- try{engine.speak(utterance);}catch{finish(true);}
+ audio.addEventListener("ended",()=>finish(false),{once:true});
+ audio.addEventListener("error",()=>finish(true),{once:true});
+ try{audio.play()?.catch(()=>finish(true));}catch{finish(true);}
 }
 if(isHajjDemo){
  window.addEventListener("pagehide",stopDhikrAudio);
@@ -378,10 +374,9 @@ if(isHajjDemo){
    audioStatus.hidden=true;
    audioStatus.textContent="";
    if(dhikr){
-    window.speechSynthesis?.getVoices();
-    dialog.addEventListener("close",stopDhikrAudio,{once:true});
+     dialog.addEventListener("close",stopDhikrAudio,{once:true});
     art.innerHTML=points.innerHTML="";
-    list.innerHTML=notes.map(([when,recite])=>'<li><div class="umrah-audio-row"><strong>'+esc(when)+'</strong><button class="umrah-audio-play" type="button" data-dhikr-audio aria-label="استمع: '+esc(when)+'" aria-pressed="false">▶</button></div><p>'+esc(recite)+'</p></li>').join("");
+    list.innerHTML=notes.map(([when,recite],lineNumber)=>'<li><div class="umrah-audio-row"><strong>'+esc(when)+'</strong><button class="umrah-audio-play" type="button" data-dhikr-audio="'+index+'-'+lineNumber+'" aria-label="استمع: '+esc(when)+'" aria-pressed="false">▶</button></div><p>'+esc(recite)+'</p></li>').join("");
    }else{
     list.innerHTML="";
     art.innerHTML=umrahGuideArt(index);
