@@ -189,7 +189,7 @@ function hajjRoute(){
  const changes=active==="tamattu"?{}:{0:mode.start,1:"التوجّه إلى منى يوم التروية والمبيت فيها، مع البقاء على الإحرام نفسه.",4:mode.sacrifice,5:"طواف الإفاضة في المسجد الحرام، وسعي الحج إن لم يكن الحاج قد أدّاه بعد طواف القدوم."};
  const umrahSteps=[["الإحرام","من الميقات"],["الطواف","٧ أشواط حول الكعبة"],["السعي","٧ أشواط بين الصفا والمروة"],["التحلّل","بالحلق أو التقصير"]];
  const umrahBranch='<section class="hajj-umrah-branch" aria-labelledby="first-umrah-title"><h3 id="first-umrah-title">خطوات العمرة</h3><ol>'+umrahSteps.map(([title,note],i)=>'<li id="hajj-umrah-step-'+i+'" data-umrah-copy="'+i+'"><span class="hajj-umrah-dot" aria-hidden="true">'+fmt.format(i+1)+'</span><div><div class="umrah-step-actions"><button class="umrah-guide-trigger" type="button" data-umrah-guide="'+i+'" aria-haspopup="dialog" aria-controls="umrah-guide-dialog">'+esc(title)+'</button><button class="umrah-dhikr-trigger" type="button" data-umrah-dhikr="'+i+'" data-step-title="'+esc(title)+'" aria-label="أذكار '+esc(title)+'" aria-haspopup="dialog" aria-controls="umrah-guide-dialog"><span aria-hidden="true">▶</span></button></div><small>'+esc(note)+'</small></div></li>').join("")+'</ol><p>بعدها الإقامة في مكة حتى بدء الحج.</p></section>';
- const guideDialog='<dialog class="umrah-guide-dialog" id="umrah-guide-dialog" aria-labelledby="umrah-guide-heading"><div class="umrah-guide-panel"><p class="umrah-guide-kicker">إرشادات العمرة</p><h2 id="umrah-guide-heading"></h2><figure class="umrah-guide-illustration"></figure><ul class="umrah-guide-points"></ul><ol class="umrah-dhikr-list" hidden></ol><a href="https://www.nusuk.sa/en/coming-for-umrah/how-to-perform-umrah/">دليل العمرة من نسك</a><form method="dialog"><button type="submit" autofocus>إغلاق</button></form></div></dialog>';
+ const guideDialog='<dialog class="umrah-guide-dialog" id="umrah-guide-dialog" aria-labelledby="umrah-guide-heading"><div class="umrah-guide-panel"><p class="umrah-guide-kicker">إرشادات العمرة</p><h2 id="umrah-guide-heading"></h2><figure class="umrah-guide-illustration"></figure><ul class="umrah-guide-points"></ul><ol class="umrah-dhikr-list" hidden></ol><p class="umrah-audio-status" role="status" hidden></p><a href="https://www.nusuk.sa/en/coming-for-umrah/how-to-perform-umrah/">دليل العمرة من نسك</a><form method="dialog"><button type="submit" autofocus>إغلاق</button></form></div></dialog>';
  const umrahRing='<span class="hajj-umrah-ring" role="group" aria-label="اختيار خطوة العمرة">'+umrahSteps.map(([title],i)=>'<button type="button" class="hajj-umrah-orbit" data-umrah-step="'+i+'" aria-label="'+fmt.format(i+1)+'، '+esc(title)+'" aria-controls="hajj-umrah-step-'+i+'" aria-pressed="false">'+fmt.format(i+1)+'</button>').join("")+'</span>';
  const rows=hajjStops.map((stop,i)=>({...stop,text:changes[i]??stop.text})).map((s,i)=>'<li class="journey-step hajj-stop'+(i===0&&active==="tamattu"?' hajj-umrah-stop':'')+'"><span class="journey-pin">'+fmt.format(i+1)+(i===0&&active==="tamattu"?umrahRing:'')+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2>'+(i===0&&active==="tamattu"?umrahBranch:'<p>'+esc(s.text)+'</p>')+'</article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
  const refs=hajjSources.map(([label,url])=>'<a href="'+esc(url)+'">'+esc(label)+'</a>').join(' <span aria-hidden="true">·</span> ');
@@ -308,8 +308,57 @@ async function refreshTracking(){
    if(key!==previousTracking){render(t);}
  }catch(e){}finally{clearTimeout(timer);refreshing=false;}
 }
+let activeDhikrAudio=null;
+function stopDhikrAudio(){
+ const current=activeDhikrAudio;
+ if(!current)return;
+ activeDhikrAudio=null;
+ current.button.setAttribute("aria-pressed","false");
+ current.button.setAttribute("aria-label","استمع: "+current.title);
+ current.button.textContent="▶";
+ window.speechSynthesis?.cancel();
+}
+function playDhikrLine(button){
+ const row=button.closest("li"),dialog=button.closest("dialog");
+ if(!row||!dialog?.open)return;
+ const status=dialog.querySelector(".umrah-audio-status");
+ const title=row.querySelector("strong")?.textContent??"";
+ const line=row.querySelector("p")?.textContent??"";
+ const previous=activeDhikrAudio?.button===button;
+ stopDhikrAudio();
+ status.hidden=true;
+ if(previous||!line)return;
+ const unavailable=()=>{
+  status.textContent="الصوت العربي مش متاح دلوقتي. فعّل الصوت العربي من إعدادات تحويل النص إلى كلام في الجهاز، أو جرّب فتح الصفحة في Chrome.";
+  status.hidden=false;
+ };
+ const engine=window.speechSynthesis;
+ if(!engine||typeof SpeechSynthesisUtterance!=="function"){unavailable();return;}
+ const voices=engine.getVoices(),arabic=voices.filter(voice=>/^ar(?:[-_]|$)/i.test(voice.lang));
+ const voice=arabic.find(v=>v.localService&&/^ar[-_]sa$/i.test(v.lang))??arabic.find(v=>v.localService)??arabic[0];
+ if(voices.length&&!voice){unavailable();return;}
+ const utterance=new SpeechSynthesisUtterance(line);
+ utterance.lang=voice?.lang??"ar-SA";
+ if(voice)utterance.voice=voice;
+ utterance.rate=.84;
+ activeDhikrAudio={button,title,utterance};
+ button.setAttribute("aria-pressed","true");
+ button.setAttribute("aria-label","أوقف القراءة: "+title);
+ button.textContent="■";
+ const finish=(failed)=>{
+  if(activeDhikrAudio?.utterance!==utterance)return;
+  stopDhikrAudio();
+  if(failed&&dialog.open)unavailable();
+ };
+ utterance.onend=()=>finish(false);
+ utterance.onerror=()=>finish(true);
+ try{engine.speak(utterance);}catch{finish(true);}
+}
 if(isHajjDemo){
+ window.addEventListener("pagehide",stopDhikrAudio);
  content.addEventListener("click",event=>{
+  const audio=event.target.closest("button[data-dhikr-audio]");
+  if(audio){playDhikrLine(audio);return;}
   const dhikr=event.target.closest("button[data-umrah-dhikr]");
   const guide=event.target.closest("button[data-umrah-guide]");
   if(dhikr||guide){
@@ -325,9 +374,14 @@ if(isHajjDemo){
    dialog.querySelector("#umrah-guide-heading").textContent=dhikr?"أذكار "+trigger.dataset.stepTitle:trigger.textContent;
    art.hidden=points.hidden=Boolean(dhikr);
    list.hidden=!dhikr;
+   const audioStatus=dialog.querySelector(".umrah-audio-status");
+   audioStatus.hidden=true;
+   audioStatus.textContent="";
    if(dhikr){
+    window.speechSynthesis?.getVoices();
+    dialog.addEventListener("close",stopDhikrAudio,{once:true});
     art.innerHTML=points.innerHTML="";
-    list.innerHTML=notes.map(([when,recite])=>'<li><strong>'+esc(when)+'</strong><p>'+esc(recite)+'</p></li>').join("");
+    list.innerHTML=notes.map(([when,recite])=>'<li><div class="umrah-audio-row"><strong>'+esc(when)+'</strong><button class="umrah-audio-play" type="button" data-dhikr-audio aria-label="استمع: '+esc(when)+'" aria-pressed="false">▶</button></div><p>'+esc(recite)+'</p></li>').join("");
    }else{
     list.innerHTML="";
     art.innerHTML=umrahGuideArt(index);
