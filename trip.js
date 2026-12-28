@@ -59,8 +59,8 @@ function landscape(city="route",small=false){
  const masjid=makkah?'<path d="M91 86l48-11 28 14v38l-28 11-48-14z" fill="#3f4536" stroke="none"/><path d="m91 86 48 12 28-9m-28 9v40m-48-39 48 13 28-10" stroke="#dbc17c" stroke-width="2"/><path d="M68 124V79m-4 10h8m119 35V72m-4 10h8M80 140q53 17 108-2M48 134q88 28 169 0"/>':medina?'<path d="M79 123V97h98v26M66 123V70m-4 12h8m120 41V62m-4 12h8M109 96q19-35 38 0z" fill="#657654"/><path d="M128 76v-7m-42 54v-15h13v15m14 0v-15h12v15m12 0v-15h12v15m13 0v-15h12v15m-95 2h99"/>':'<path d="M-5 140q75-38 138 1t130-5M-6 153q93-44 170-1m26 4q37 8 75-9"/><circle cx="194" cy="42" r="13" stroke="#a76052"/>';
  return '<svg class="'+(small?'journey-sketch':'journey-landscape')+'" viewBox="0 0 256 160" fill="none" aria-hidden="true"><g stroke="#706f50" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><g opacity="'+(makkah||medina?'.35':'.7')+'">'+peaks+'</g>'+masjid+'</g></svg>';
 }
-function hero(t){
- return '<div class="journey-cover">'+landscape("route",true)+'<div class="journey-cover-copy"><p class="journey-eyebrow"><span></span> تيرا الصفوة <span></span></p><h1 id="trip-title">'+(t===hajjDemo?'رحلة الحج<br>مسار المناسك':esc(t.title))+'</h1><p class="journey-cover-sub">'+(t===hajjDemo?'حج التمتّع <span>✦</span> مكة والمشاعر المقدّسة':(t.kind==="hajj"?"رحلة حج":"رحلة عمرة")+' <span>✦</span> مكة المكرمة والمدينة المنورة')+'</p><span class="journey-ribbon">'+(t===hajjDemo?'من الميقات إلى طواف الوداع':'محطات الرحلة من السفر للعودة')+'</span></div></div>';
+function hero(t,picker=''){
+ return '<div class="journey-cover">'+landscape("route",true)+'<div class="journey-cover-copy"><p class="journey-eyebrow"><span></span> تيرا الصفوة <span></span></p><h1 id="trip-title">'+(t===hajjDemo?'رحلة الحج<br>مسار المناسك':esc(t.title))+'</h1>'+(t===hajjDemo?picker:'<p class="journey-cover-sub">'+(t.kind==="hajj"?"رحلة حج":"رحلة عمرة")+' <span>✦</span> مكة المكرمة والمدينة المنورة</p>')+'<span class="journey-ribbon">'+(t===hajjDemo?'من الميقات إلى طواف الوداع':'محطات الرحلة من السفر للعودة')+'</span></div></div>';
 }
 function hotelPhoto(t,d,city){
  if(!Array.isArray(t.hotel_photos)||!t.hotel_photos.includes(city))return '';
@@ -110,10 +110,26 @@ function hajjStageArt(key){
  }[key];
  return '<svg class="hajj-stop-sketch" viewBox="0 0 160 95" aria-hidden="true"><ellipse cx="80" cy="80" rx="72" ry="6" fill="#c9b991" opacity=".34"/><g stroke="#6a6b48" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">'+art+'</g></svg>';
 }
+const hajjModes={
+ tamattu:{label:"التمتّع",intro:"عمرة بإحرام مستقل، ثم تحلّل، وبعدها إحرام جديد للحج."},
+ qiran:{label:"القِران",intro:"الحج والعمرة بإحرام واحد، من غير تحلّل بينهما. على القارن هدي النسك.",
+ start:"الإحرام من الميقات بالحج والعمرة معًا، ثم طواف القدوم عند دخول مكة، والبقاء على الإحرام إلى يوم النحر.",
+ sacrifice:"رمي جمرة العقبة، وأداء هدي القِران، ثم الحلق أو التقصير."},
+ ifrad:{label:"الإفراد",intro:"إحرام بالحج وحده. لا يلزم هدي بسبب نسك الإفراد.",
+ start:"الإحرام للحج وحده من الميقات، ثم طواف القدوم عند دخول مكة، والبقاء على الإحرام إلى يوم النحر.",
+ sacrifice:"رمي جمرة العقبة، ثم الحلق أو التقصير. لا يلزم هدي بسبب الإفراد."}
+};
+function getHajjMode(){
+ const key=new URLSearchParams(location.search).get("nusuk");
+ return Object.hasOwn(hajjModes,key)?key:"tamattu";
+}
 function hajjRoute(){
- const rows=hajjStops.map((s,i)=>'<li class="journey-step hajj-stop"><span class="journey-pin">'+fmt.format(i+1)+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2><p>'+esc(s.text)+'</p></article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
+ const active=getHajjMode(),mode=hajjModes[active];
+ const picker='<div class="journey-cover-sub hajj-picker" role="group" aria-label="نوع الحج">'+Object.entries(hajjModes).map(([key,value])=>'<button type="button" data-hajj-mode="'+key+'" aria-pressed="'+(key===active)+'" aria-controls="hajj-mode-route">'+esc(value.label)+'</button>').join("")+'</div>';
+ const changes=active==="tamattu"?{}:{0:mode.start,1:"التوجّه إلى منى يوم التروية والمبيت فيها، مع البقاء على الإحرام نفسه.",4:mode.sacrifice,5:"طواف الإفاضة في المسجد الحرام، وسعي الحج إن لم يكن الحاج قد أدّاه بعد طواف القدوم."};
+ const rows=hajjStops.map((stop,i)=>({...stop,text:changes[i]??stop.text})).map((s,i)=>'<li class="journey-step hajj-stop"><span class="journey-pin">'+fmt.format(i+1)+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2><p>'+esc(s.text)+'</p></article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
  const refs=hajjSources.map(([label,url])=>'<a href="'+esc(url)+'">'+esc(label)+'</a>').join(' <span aria-hidden="true">·</span> ');
- return hero(hajjDemo)+'<aside class="hajj-route-note"><strong>مسار توضيحي ثابت لحج التمتّع</strong><p>ده ترتيب للمناسك، مش برنامج حجز أو تتبّع مباشر. ترتيب بعض أعمال يوم النحر ومواعيد التنقل بتختلف حسب تنظيم الحملة. الرسم توضيحي، مش خريطة ملاحة.</p></aside><div class="journey-route-board hajj-route" data-reverse="no">'+routeDrawing(false)+'<ol class="journey-steps" aria-label="محطات حج التمتّع">'+rows+'</ol></div><aside class="hajj-route-note"><strong>المراجع الرسمية</strong><p>'+refs+'</p></aside>';
+ return hero(hajjDemo,picker)+'<div id="hajj-mode-route"><aside class="hajj-route-note" role="status"><strong>مسار حج '+esc(mode.label)+'</strong><p>'+esc(mode.intro)+'</p><p>مسار توضيحي، مش حجز أو تتبّع مباشر. ترتيب بعض الأعمال ومواعيد التنقل ممكن تختلف حسب تنظيم الحملة.</p></aside><div class="journey-route-board hajj-route" data-reverse="no">'+routeDrawing(false)+'<ol class="journey-steps" aria-label="محطات حج '+esc(mode.label)+'">'+rows+'</ol></div><aside class="hajj-route-note"><strong>المراجع الرسمية</strong><p>'+refs+'</p></aside></div>';
 }
 function leg(t,d){
  if(t===hajjDemo)return hajjRoute();
@@ -227,6 +243,17 @@ async function refreshTracking(){
    const key=trackingKey(t);
    if(key!==previousTracking){render(t);}
  }catch(e){}finally{clearTimeout(timer);refreshing=false;}
+}
+if(isHajjDemo){
+ content.addEventListener("click",event=>{
+  const key=event.target.closest("button[data-hajj-mode]")?.dataset.hajjMode;
+  if(!Object.hasOwn(hajjModes,key)||key===getHajjMode())return;
+  const url=new URL(location.href);
+  url.searchParams.set("nusuk",key);
+  history.replaceState(history.state,"",url);
+  render(hajjDemo);
+  content.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
+ });
 }
 window.addEventListener("pageshow",e=>{if(e.persisted)refreshTracking();});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshTracking();});
