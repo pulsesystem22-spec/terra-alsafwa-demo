@@ -128,8 +128,8 @@ function hajjRoute(){
  const picker='<div class="journey-cover-sub hajj-picker" role="group" aria-label="نوع الحج">'+Object.entries(hajjModes).map(([key,value])=>'<button type="button" data-hajj-mode="'+key+'" aria-pressed="'+(key===active)+'" aria-controls="hajj-mode-route">'+esc(value.label)+'</button>').join("")+'</div>';
  const changes=active==="tamattu"?{}:{0:mode.start,1:"التوجّه إلى منى يوم التروية والمبيت فيها، مع البقاء على الإحرام نفسه.",4:mode.sacrifice,5:"طواف الإفاضة في المسجد الحرام، وسعي الحج إن لم يكن الحاج قد أدّاه بعد طواف القدوم."};
  const umrahSteps=[["الإحرام","من الميقات"],["الطواف","٧ أشواط حول الكعبة"],["السعي","٧ أشواط بين الصفا والمروة"],["التحلّل","بالحلق أو التقصير"]];
- const umrahBranch='<section class="hajj-umrah-branch" aria-labelledby="first-umrah-title"><h3 id="first-umrah-title">خطوات العمرة</h3><ol>'+umrahSteps.map(([title,note],i)=>'<li><span class="hajj-umrah-dot" aria-hidden="true">'+fmt.format(i+1)+'</span><div><strong>'+esc(title)+'</strong><small>'+esc(note)+'</small></div></li>').join("")+'</ol><p>بعدها الإقامة في مكة حتى بدء الحج.</p></section>';
- const umrahRing='<span class="hajj-umrah-ring" aria-hidden="true">'+umrahSteps.map((_,i)=>'<span class="hajj-umrah-orbit">'+fmt.format(i+1)+'</span>').join("")+'</span>';
+ const umrahBranch='<section class="hajj-umrah-branch" aria-labelledby="first-umrah-title"><h3 id="first-umrah-title">خطوات العمرة</h3><ol>'+umrahSteps.map(([title,note],i)=>'<li id="hajj-umrah-step-'+i+'" data-umrah-copy="'+i+'"><span class="hajj-umrah-dot" aria-hidden="true">'+fmt.format(i+1)+'</span><div><strong>'+esc(title)+'</strong><small>'+esc(note)+'</small></div></li>').join("")+'</ol><p>بعدها الإقامة في مكة حتى بدء الحج.</p></section>';
+ const umrahRing='<span class="hajj-umrah-ring" role="group" aria-label="اختيار خطوة العمرة">'+umrahSteps.map(([title],i)=>'<button type="button" class="hajj-umrah-orbit" data-umrah-step="'+i+'" aria-label="'+fmt.format(i+1)+'، '+esc(title)+'" aria-controls="hajj-umrah-step-'+i+'" aria-pressed="false">'+fmt.format(i+1)+'</button>').join("")+'</span>';
  const rows=hajjStops.map((stop,i)=>({...stop,text:changes[i]??stop.text})).map((s,i)=>'<li class="journey-step hajj-stop'+(i===0&&active==="tamattu"?' hajj-umrah-stop':'')+'"><span class="journey-pin">'+fmt.format(i+1)+(i===0&&active==="tamattu"?umrahRing:'')+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2>'+(i===0&&active==="tamattu"?umrahBranch:'<p>'+esc(s.text)+'</p>')+'</article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
  const refs=hajjSources.map(([label,url])=>'<a href="'+esc(url)+'">'+esc(label)+'</a>').join(' <span aria-hidden="true">·</span> ');
  return hero(hajjDemo,picker)+'<div id="hajj-mode-route"><aside class="hajj-route-note" role="status"><strong>مسار حج '+esc(mode.label)+'</strong><p>'+esc(mode.intro)+'</p><p>مسار توضيحي، مش حجز أو تتبّع مباشر. ترتيب بعض الأعمال ومواعيد التنقل ممكن تختلف حسب تنظيم الحملة.</p></aside><div class="journey-route-board hajj-route" data-reverse="no">'+routeDrawing(false)+'<ol class="journey-steps" aria-label="محطات حج '+esc(mode.label)+'">'+rows+'</ol></div><aside class="hajj-route-note"><strong>المراجع الرسمية</strong><p>'+refs+'</p></aside></div>';
@@ -249,6 +249,12 @@ async function refreshTracking(){
 }
 if(isHajjDemo){
  content.addEventListener("click",event=>{
+  const step=event.target.closest("button[data-umrah-step]")?.dataset.umrahStep;
+  if(step!==undefined){
+   content.querySelectorAll("button[data-umrah-step]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.umrahStep===step)));
+   content.querySelectorAll("[data-umrah-copy]").forEach(row=>row.classList.toggle("is-picked",row.dataset.umrahCopy===step));
+   return;
+  }
   const key=event.target.closest("button[data-hajj-mode]")?.dataset.hajjMode;
   if(!Object.hasOwn(hajjModes,key)||key===getHajjMode())return;
   const url=new URL(location.href);
