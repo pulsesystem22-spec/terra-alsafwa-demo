@@ -233,6 +233,53 @@ const nahrDhikr=[
  ["مع كل حصاة عند رمي جمرة العقبة","الله أكبر.","nahr-takbir"],
  ["مثال لدعاء عام، مش ذكر مخصوص للرمي",umrahDhikr[1][1][1],"1-1"]
 ];
+const tawafAdhkar=[
+ ["عند محاذاة الحجر الأسود","الله أكبر، عند بداية كل شوط.","nahr-takbir"],
+ ["بين الركن اليماني والحجر الأسود",umrahDhikr[1][1][1],"1-1"],
+ ["في باقي الطواف",umrahDhikr[1][2][1],"1-2"]
+];
+const finalHajjStops={
+ ifadah:{
+  station:6, place:"مكة", label:"طواف الإفاضة", action:"إرشادات الإفاضة", ruling:"طواف الإفاضة: ركن",
+  source:"https://www.dar-alifta.org/ar/haj/details/1191/-أركان-الحج", sourceLabel:"أركان الحج",
+  guide:mode=>[
+   "طواف الإفاضة ركن من أركان الحج. طُف حول الكعبة ٧ أشواط، من محاذاة الحجر الأسود، والكعبة على شمالك. يُستحبّ تصلي ركعتين بعد الطواف لو تيسّر.",
+   mode==="tamattu"?"المتمتّع يسعى للحج بعد طواف الإفاضة. سعي العمرة الأول مش بديل عن سعي الحج.":"القارن والمفرد يسعيان بعد الإفاضة لو ما عملوش سعي الحج بعد طواف القدوم. لو عملوه وقتها، مش محتاجين يكرروا السعي.",
+   "سعي الحج ٧ أشواط من الصفا إلى المروة، وهو ركن عند جمهور الفقهاء. لو عندك عذر أو شكّ في إتمام الطواف أو السعي، اسأل مرشد الحملة."
+  ],
+  dhikr:mode=>[...tawafAdhkar,[mode==="tamattu"?"عند السعي":"لو لسه عليك سعي الحج",umrahDhikr[2][0][1],"2-0"],["على الصفا والمروة",umrahDhikr[2][1][1],"2-1"]]
+ },
+ tashriq:{
+  station:7, place:"منى", label:"أيام التشريق", action:"إرشادات التشريق", ruling:"رمي الجمرات الثلاث: واجب",
+  source:"https://dar-alifta.org/ar/fatwa/details/17207/بيان-أعمال-الحج-مرتبة-بحسب-الأيام", sourceLabel:"أعمال أيام التشريق",
+  guide:()=>[
+   "في ١١ و١٢ ذي الحجة، ارْمِ الجمرات بالترتيب: الصغرى، ثم الوسطى، ثم العقبة الكبرى. لكل جمرة ٧ حصيات متفرّقة، مع التكبير عند كل حصاة. اتبع التفويج ووقت الرمي اللي تحدده الحملة.",
+   "يُستحب الدعاء بعد الصغرى والوسطى بعيدًا عن الزحام، من غير الوقوف للدعاء بعد الكبرى.",
+   "المبيت بمنى ليالي التشريق واجب عند جمهور الفقهاء، وفيه قول بالسُّنّة ورخص لأصحاب الأعذار. ده غير مبيت ليلة عرفة في يوم التروية.",
+   "بعد رمي يوم ١٢، لو هتتعجّل اخرج من منى قبل المغرب في المسار المعتاد. اللي هيتأخّر بيرمي الجمرات الثلاث كمان يوم ١٣. لو حصل تأخير اتبع توجيه الحملة."
+  ],
+  dhikr:()=>[
+   ["مع كل حصاة","الله أكبر.","nahr-takbir"],
+   ["بعد الصغرى والوسطى: مثال لدعاء عام",umrahDhikr[1][1][1],"1-1"]
+  ]
+ },
+ wada:{
+  station:8, place:"مكة", label:"طواف الوداع", action:"إرشادات الوداع", ruling:"طواف الوداع: فيه خلاف",
+  source:"https://www.dar-alifta.org/ar/fatwa/details/12624/حكم-طواف-الوداع", sourceLabel:"حكم طواف الوداع",
+  guide:()=>[
+   "بعد ما تخلّص المناسك وقبل ما تغادر مكة، طُف ٧ أشواط. طواف الوداع مالوش سعي بعده.",
+   "الوداع مش ركن. علماء قالوا واجب، ودار الإفتاء المصرية بتفتي إنه سُنّة. الحائض والنفساء معذورتان في تركه.",
+   "الوداع غير طواف الإفاضة، اللي هو ركن. لو عليك الإفاضة أو عندك عذر، راجع مرشد الحملة قبل السفر."
+  ],
+  dhikr:()=>tawafAdhkar
+ }
+};
+const finalHajjKeys={5:"ifadah",6:"tashriq",7:"wada"};
+function finalHajjActions(key){
+ const stage=finalHajjStops[key];
+ if(!stage)return "";
+ return '<span class="tarwiya-ruling">'+esc(stage.ruling)+'</span><div class="tarwiya-actions"><button type="button" class="umrah-guide-trigger" data-umrah-guide="'+key+'" aria-haspopup="dialog" aria-controls="umrah-guide-dialog">'+esc(stage.action)+'</button><button type="button" class="umrah-dhikr-trigger" data-umrah-dhikr="'+key+'" data-step-title="'+esc(stage.label)+'" aria-label="أذكار '+esc(stage.label)+'" aria-haspopup="dialog" aria-controls="umrah-guide-dialog"><span aria-hidden="true">▶</span></button></div>';
+}
 function hajjRoute(){
  const active=getHajjMode(),mode=hajjModes[active];
  const picker='<div class="journey-cover-sub hajj-picker" role="group" aria-label="نوع الحج">'+Object.entries(hajjModes).map(([key,value])=>'<button type="button" data-hajj-mode="'+key+'" aria-pressed="'+(key===active)+'" aria-controls="hajj-mode-route">'+esc(value.label)+'</button>').join("")+'</div>';
@@ -245,7 +292,7 @@ function hajjRoute(){
  const nahrActions='<span class="tarwiya-ruling">رمي جمرة العقبة: واجب</span><div class="tarwiya-actions"><button type="button" class="umrah-guide-trigger" data-umrah-guide="nahr" aria-haspopup="dialog" aria-controls="umrah-guide-dialog">أعمال يوم النحر</button><button type="button" class="umrah-dhikr-trigger" data-umrah-dhikr="nahr" data-step-title="يوم النحر" aria-label="أذكار يوم النحر" aria-haspopup="dialog" aria-controls="umrah-guide-dialog"><span aria-hidden="true">▶</span></button></div>';
  const guideDialog='<dialog class="umrah-guide-dialog" id="umrah-guide-dialog" aria-labelledby="umrah-guide-heading"><div class="umrah-guide-panel"><p class="umrah-guide-kicker">إرشادات العمرة</p><h2 id="umrah-guide-heading"></h2><figure class="umrah-guide-illustration"></figure><ul class="umrah-guide-points"></ul><ol class="umrah-dhikr-list" hidden></ol><p class="umrah-audio-status" role="status" hidden></p><a class="umrah-guide-source" href="'+umrahGuideSource+'">دليل العمرة من نسك</a><form method="dialog"><button type="submit" autofocus>إغلاق</button></form></div></dialog>';
  const umrahRing='<span class="hajj-umrah-ring" role="group" aria-label="اختيار خطوة العمرة">'+umrahSteps.map(([title],i)=>'<button type="button" class="hajj-umrah-orbit" data-umrah-step="'+i+'" aria-label="'+fmt.format(i+1)+'، '+esc(title)+'" aria-controls="hajj-umrah-step-'+i+'" aria-pressed="false">'+fmt.format(i+1)+'</button>').join("")+'</span>';
- const rows=hajjStops.map((stop,i)=>({...stop,text:changes[i]??stop.text})).map((s,i)=>'<li class="journey-step hajj-stop'+(i===0&&active==="tamattu"?' hajj-umrah-stop':'')+'"'+(i===1?' id="tarwiya-stop"':i===2?' id="arafah-stop"':i===3?' id="muzdalifah-stop"':i===4?' id="nahr-stop"':'')+'><span class="journey-pin">'+fmt.format(i+1)+(i===0&&active==="tamattu"?umrahRing:'')+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2>'+(i===0&&active==="tamattu"?umrahBranch:'<p>'+esc(s.text)+'</p>')+(i===1?tarwiyaActions:i===2?arafahActions:i===3?muzdalifahActions:i===4?nahrActions:'')+'</article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
+ const rows=hajjStops.map((stop,i)=>({...stop,text:changes[i]??stop.text})).map((s,i)=>'<li class="journey-step hajj-stop'+(i===0&&active==="tamattu"?' hajj-umrah-stop':'')+'"'+(i===1?' id="tarwiya-stop"':i===2?' id="arafah-stop"':i===3?' id="muzdalifah-stop"':i===4?' id="nahr-stop"':finalHajjKeys[i]?' id="'+finalHajjKeys[i]+'-stop"':'')+'><span class="journey-pin">'+fmt.format(i+1)+(i===0&&active==="tamattu"?umrahRing:'')+'</span><div class="journey-main"><article class="journey-card"><span class="journey-kicker">'+esc(s.time)+'</span><h2>'+esc(s.title)+'</h2>'+(i===0&&active==="tamattu"?umrahBranch:'<p>'+esc(s.text)+'</p>')+(i===1?tarwiyaActions:i===2?arafahActions:i===3?muzdalifahActions:i===4?nahrActions:finalHajjActions(finalHajjKeys[i]))+'</article></div><div class="journey-extra">'+hajjStageArt(s.art)+'</div></li>').join("");
  const refs=hajjSources.map(([label,url])=>'<a href="'+esc(url)+'">'+esc(label)+'</a>').join(' <span aria-hidden="true">·</span> ');
  return hero(hajjDemo,picker)+'<div id="hajj-mode-route"><aside class="hajj-route-note" role="status"><strong>مسار حج '+esc(mode.label)+'</strong><p>'+esc(mode.intro)+'</p><p>مسار توضيحي، مش حجز أو تتبّع مباشر. ترتيب بعض الأعمال ومواعيد التنقل ممكن تختلف حسب تنظيم الحملة.</p></aside><div class="journey-route-board hajj-route" data-reverse="no">'+routeDrawing(false)+'<ol class="journey-steps" aria-label="محطات حج '+esc(mode.label)+'">'+rows+'</ol></div><aside class="hajj-route-note"><strong>المراجع الرسمية</strong><p>'+refs+'</p></aside>'+guideDialog+'</div>';
 }
@@ -414,17 +461,18 @@ if(isHajjDemo){
   if(dhikr||guide){
    const trigger=dhikr||guide;
    const key=dhikr?trigger.dataset.umrahDhikr:trigger.dataset.umrahGuide;
-   const isTarwiya=key==="tarwiya",isArafah=key==="arafah",isMuzdalifah=key==="muzdalifah",isNahr=key==="nahr",isHajjStop=isTarwiya||isArafah||isMuzdalifah||isNahr,index=Number(key);
-   const notes=isNahr?(dhikr?nahrDhikr:nahrGuide(getHajjMode())):isMuzdalifah?(dhikr?muzdalifahDhikr:muzdalifahGuide):isArafah?(dhikr?arafahDhikr:arafahGuide):isTarwiya?(dhikr?tarwiyaTalbiyah:tarwiyaGuide(getHajjMode())):(dhikr?umrahDhikr[index]:umrahGuides[index]);
+   const finalStage=Object.hasOwn(finalHajjStops,key)?finalHajjStops[key]:null;
+   const isTarwiya=key==="tarwiya",isArafah=key==="arafah",isMuzdalifah=key==="muzdalifah",isNahr=key==="nahr",isHajjStop=Boolean(finalStage)||isTarwiya||isArafah||isMuzdalifah||isNahr,index=Number(key);
+   const notes=finalStage?(dhikr?finalStage.dhikr(getHajjMode()):finalStage.guide(getHajjMode())):isNahr?(dhikr?nahrDhikr:nahrGuide(getHajjMode())):isMuzdalifah?(dhikr?muzdalifahDhikr:muzdalifahGuide):isArafah?(dhikr?arafahDhikr:arafahGuide):isTarwiya?(dhikr?tarwiyaTalbiyah:tarwiyaGuide(getHajjMode())):(dhikr?umrahDhikr[index]:umrahGuides[index]);
    const dialog=content.querySelector("#umrah-guide-dialog");
    if(!notes||!dialog||dialog.open)return;
    const art=dialog.querySelector(".umrah-guide-illustration");
    const points=dialog.querySelector(".umrah-guide-points");
    const list=dialog.querySelector(".umrah-dhikr-list");
    const source=dialog.querySelector(".umrah-guide-source");
-   source.href=isNahr?nahrSource:isMuzdalifah?muzdalifahSource:isArafah?arafahSource:isTarwiya?tarwiyaSource:umrahGuideSource;
-   source.textContent=isNahr?"أعمال يوم النحر · دار الإفتاء المصرية":isMuzdalifah?"حكم المبيت بمزدلفة · دار الإفتاء المصرية":isArafah?"أركان الحج · دار الإفتاء المصرية":isTarwiya?"حكم يوم التروية · دار الإفتاء المصرية":"دليل العمرة من نسك";
-   dialog.querySelector(".umrah-guide-kicker").textContent=isNahr?"المحطة ٥ · منى":isMuzdalifah?"المحطة ٤ · مزدلفة":isArafah?"المحطة ٣ · عرفات":isTarwiya?"المحطة ٢ · منى":(dhikr?"أذكار العمرة":"إرشادات العمرة");
+   source.href=finalStage?finalStage.source:isNahr?nahrSource:isMuzdalifah?muzdalifahSource:isArafah?arafahSource:isTarwiya?tarwiyaSource:umrahGuideSource;
+   source.textContent=finalStage?finalStage.sourceLabel+" · دار الإفتاء المصرية":isNahr?"أعمال يوم النحر · دار الإفتاء المصرية":isMuzdalifah?"حكم المبيت بمزدلفة · دار الإفتاء المصرية":isArafah?"أركان الحج · دار الإفتاء المصرية":isTarwiya?"حكم يوم التروية · دار الإفتاء المصرية":"دليل العمرة من نسك";
+   dialog.querySelector(".umrah-guide-kicker").textContent=finalStage?"المحطة "+fmt.format(finalStage.station)+" · "+finalStage.place:isNahr?"المحطة ٥ · منى":isMuzdalifah?"المحطة ٤ · مزدلفة":isArafah?"المحطة ٣ · عرفات":isTarwiya?"المحطة ٢ · منى":(dhikr?"أذكار العمرة":"إرشادات العمرة");
    dialog.querySelector("#umrah-guide-heading").textContent=dhikr?"أذكار "+trigger.dataset.stepTitle:trigger.textContent;
    art.hidden=Boolean(dhikr)||isHajjStop;
    points.hidden=Boolean(dhikr);
