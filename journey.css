@@ -251,3 +251,9 @@
 .umrah-dhikr-list li::marker{color:#9a5140;font-weight:800}
 .umrah-dhikr-list li strong{color:#83513b}
 .umrah-dhikr-list p{margin:.15rem 0 0;line-height:1.65}
+
+.umrah-audio-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:44px}
+.umrah-audio-row .umrah-audio-play{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;margin:0;padding:0;border:1px solid #c7b98e;border-radius:50%;background:#f1e7ca;color:#475b3d;cursor:pointer;font:700 .82rem/1 system-ui,sans-serif}
+.umrah-audio-row .umrah-audio-play[aria-pressed="true"]{background:#9a5140;color:#fff9e7;border-color:#9a5140}
+.umrah-audio-row .umrah-audio-play:focus-visible{outline:2px solid #6d3b30;outline-offset:2px}
+.umrah-guide-dialog .umrah-audio-status{margin:.45rem 0;color:#7c4533;font-size:.88rem;line-height:1.5}
