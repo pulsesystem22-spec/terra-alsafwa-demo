@@ -257,3 +257,8 @@
 .umrah-audio-row .umrah-audio-play[aria-pressed="true"]{background:#9a5140;color:#fff9e7;border-color:#9a5140}
 .umrah-audio-row .umrah-audio-play:focus-visible{outline:2px solid #6d3b30;outline-offset:2px}
 .umrah-guide-dialog .umrah-audio-status{margin:.45rem 0;color:#7c4533;font-size:.88rem;line-height:1.5}
+
+.tarwiya-ruling{display:inline-block;padding:.13rem .42rem;margin-block:.18rem .35rem;border:1px solid #d5c692;border-radius:12px;background:#f6ecd0;color:#65522a;font-weight:700;font-size:clamp(.72rem,2.9vw,.92rem);line-height:1.4}
+.tarwiya-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.24rem .36rem}
+.tarwiya-actions .umrah-guide-trigger{width:auto;min-width:0;min-height:31px;margin:0;padding:.16rem .25rem;border:0;background:transparent;color:#47583b;font:700 .84rem/1.25 "Tera Amiri","Noto Naskh Arabic",serif;text-decoration:underline dotted;text-underline-offset:.16em;cursor:pointer}
+.tarwiya-actions .umrah-dhikr-trigger{display:grid;place-items:center;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;margin:0;border:1px solid #c2b084;border-radius:50%;background:#f3e8cb;color:#47523b;font:700 .67rem/1 system-ui,sans-serif;cursor:pointer}
