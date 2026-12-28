@@ -236,3 +236,8 @@
 .umrah-guide-dialog a{color:#43593a;text-decoration:underline;text-underline-offset:.18em}
 .umrah-guide-dialog form{margin-top:.85rem}
 .umrah-guide-dialog form button{width:100%;min-height:44px;padding:.45rem .85rem;border:0;border-radius:10px;background:#4b5e40;color:#fffaf0;font:inherit;font-weight:700;cursor:pointer}
+
+.umrah-guide-illustration{margin:.45rem 0 .65rem}
+.umrah-guide-illustration svg{display:block;width:min(100%,20rem);max-height:29vh;height:auto;margin-inline:auto}
+.umrah-guide-illustration svg text{font:700 13px system-ui,sans-serif;fill:#44523a;text-anchor:middle}
+.umrah-guide-illustration figcaption{margin:.28rem 0 0;color:#60543c;line-height:1.35;font-size:.84rem;text-align:center}
