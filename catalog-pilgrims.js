@@ -52,7 +52,45 @@ async function load(){
 }
 $("visitor").onclick=()=>{$("trips").scrollIntoView();load();};
 const pilotAccount="https://swaterplant.pulseclinic.site/tera/public/pilgrims/";
-$("office").onclick=()=>window.location.assign(pilotAccount);
+const accountButton=$("office");
+const accountKey="tera.pilgrim.account-ui-until.v1";
+let accountUntil=0;
+let accountTimer;
+function readAccountHint(){
+ const fragment=new URLSearchParams(location.hash.slice(1));
+ const accountState=fragment.get("tera-account");
+ if(accountState==="active"||accountState==="guest"){
+  const limit=Number(fragment.get("until"))*1000;
+  // Visual hint only; the PHP account page always checks its own session.
+  accountUntil=accountState==="active"&&Number.isFinite(limit)&&limit>Date.now()
+    ?Math.min(limit,Date.now()+1800000):0;
+  try{if(accountUntil)localStorage.setItem(accountKey,String(accountUntil));else localStorage.removeItem(accountKey);}catch{}
+  history.replaceState(history.state,"",location.pathname+location.search);
+ }else{
+  try{accountUntil=Number(localStorage.getItem(accountKey))||0;}catch{}
+ }
+}
+function paintAccountButton(){
+ clearTimeout(accountTimer);
+ const active=accountUntil>Date.now();
+ const label=active?"حسابي":"تسجيل الدخول";
+ accountButton.setAttribute("aria-label",label);
+ accountButton.title=label;
+ if(active){
+  accountButton.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><circle cx="12" cy="7.5" r="3.25"/><path d="M5.5 20v-1.4a6.5 6.5 0 0 1 13 0V20"/></svg>';
+  accountButton.style.cssText="padding:0;inline-size:44px;block-size:44px;display:inline-grid;place-items:center;border-radius:50%";
+  accountTimer=setTimeout(paintAccountButton,accountUntil-Date.now()+10);
+ }else{
+  accountButton.textContent=label;
+  accountButton.removeAttribute("style");
+ }
+}
+function refreshAccountButton(){readAccountHint();paintAccountButton();}
+refreshAccountButton();
+window.addEventListener("pageshow",refreshAccountButton);
+window.addEventListener("storage",e=>{if(e.key===accountKey)refreshAccountButton();});
+accountButton.onclick=()=>window.location.assign(activeAccountLink());
+function activeAccountLink(){return accountUntil>Date.now()?pilotAccount+"?mode=login":pilotAccount;}
 document.addEventListener("click",e=>{
  const el=e.target.closest("button");if(!el)return;
  if(el.dataset.filter&&Object.hasOwn(labels,el.dataset.filter)){filter=el.dataset.filter;render();}
