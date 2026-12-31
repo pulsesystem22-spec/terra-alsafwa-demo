@@ -30,3 +30,8 @@ header nav{flex-wrap:nowrap;white-space:nowrap}header button{background:#293d30;
 @media(min-width:650px){.track-stops{--track-row:134px}.track-copy{padding:.5rem .7rem}.track-card{max-width:200px}}@media(max-width:365px){.track-copy{padding:.3rem}.track-copy p{font-size:.73rem}.track-stops{--track-row:105px}}
 
 .hejaz-map{margin:.7rem 0 .9rem;border:1px solid #d9c79c;border-radius:15px;background:#f5ead1;overflow:hidden}.hejaz-map-head{padding:.55rem .64rem;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.25rem;color:#344931}.hejaz-map-head span,.hejaz-map figcaption{font-size:.73rem;color:#4d583a}.hejaz-map-art{width:100%;display:block;background:#9da17a;max-height:400px}.hejaz-map figcaption{padding:.35rem .6rem;text-align:center}.map-connector{stroke:#ffdc74;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px #6b582d)}.map-pin circle{fill:#ffdc74;stroke:#4b502f;stroke-width:2}.map-pin-live circle{fill:#f7aa85;stroke:#803d32;stroke-width:3}.map-pin text{fill:#22382c;font-weight:850;font-family:system-ui,sans-serif;font-size:14px;paint-order:stroke;stroke:#f8e5b3;stroke-width:3;stroke-linejoin:round;direction:rtl;text-anchor:end}.hejaz-water-label{fill:#e0ead5;font-size:11px;text-anchor:start;direction:rtl;transform:translateX(45px)}.hejaz-compass{fill:#243b2d;font-size:11px}
+
+/* Keep first-visit navigation visible even if the WebView restores a scroll position. */
+.tera-home{scroll-padding-block-start:var(--home-toolbar-size,5.5rem);overflow-anchor:none}
+.tera-home .home-toolbar{position:sticky;inset-block-start:0;z-index:10;background:#101a14}
+.tera-home .home-toolbar button{min-block-size:44px}
