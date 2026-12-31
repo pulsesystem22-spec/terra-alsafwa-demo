@@ -1,6 +1,12 @@
 import {hajjDemo} from "./hajj-demo.js?v=1";
 
 const $=id=>document.getElementById(id);
+const toolbar=document.querySelector(".home-toolbar");
+if(toolbar){
+ const syncToolbarSize=()=>document.documentElement.style.setProperty("--home-toolbar-size",toolbar.offsetHeight+"px");
+ syncToolbarSize();
+ new ResizeObserver(syncToolbarSize).observe(toolbar);
+}
 const api="https://swaterplant.pulseclinic.site/tera/public/";
 const labels={all:"الكل",umrah:"عمرة",hajj:"حج"};
 const fmt=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2});
